@@ -179,9 +179,9 @@ theorem lemma4_1 {t n : ℕ} (ht : 1 ≤ t) (htn : t ≤ n) (hn : 2 ≤ n) :
 
 /-- **Theorem 4.2** (`thm:4.2`). For every `t ≥ 1` there are infinitely many `n`-vertex directed graphs
 for which every `t`-spanner requires `Ω(n² / t²)` edges: one for every `n ≥ max(t, 2)`, with the
-constant `1/2`. -/
+constant `1/2`. The graphs are strongly connected. -/
 theorem theorem4_2 {t : ℕ} (ht : 1 ≤ t) : ∀ n : ℕ, t ≤ n → 2 ≤ n →
-    ∃ D : Digraph (Fin n), (∀ u, ¬ D.Adj u u) ∧
+    ∃ D : Digraph (Fin n), (∀ u, ¬ D.Adj u u) ∧ (∀ u v, Reaches D u v) ∧
       ∀ D', IsDirectedSpanner D D' t → (n : ℝ) ^ 2 / (2 * t ^ 2) ≤ (arcs D').ncard :=
   Peleg1989.theorem4_2 ht
 

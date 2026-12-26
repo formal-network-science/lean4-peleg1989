@@ -14,7 +14,7 @@ import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.BinaryPair
 
-/-! # Garey and Johnson 1979, problem GT2: edge dominating sets of bipartite graphs
+/-! # Garey and Johnson 1979: edge dominating sets of bipartite graphs
 
 Edge Dominating Set for bipartite graphs is NP-complete. A certificate for membership in NP marks
 the edges of the edge dominating set in the list of the edges. Hardness is a reduction from the
@@ -533,8 +533,8 @@ theorem npHard : Cslib.Complexity.NPHard encBipartite EdgeDominatingSet :=
 
 end EdgeDominatingSet
 
-/-- **Problem GT2** (`ext:gt2`) of Garey and Johnson (1979), for bipartite graphs: Edge Dominating
-Set is NP-complete.
+/-- **Edge Dominating Set** (`ext:gt2`) for bipartite graphs is NP-complete, a result that the paper
+cites from Garey and Johnson (1979), as problem (GT2).
 
 Proof: a reduction from the satisfiability of formulas in conjunctive normal form
 (`EdgeDominatingSet.ofCNF`), with one center for each variable and for each literal of each clause;

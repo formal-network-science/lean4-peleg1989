@@ -33,14 +33,14 @@ with `sorry` proofs.
   bounds are connected.
 * `isSpanner_iff_of_connected`, `lemma2_1` and `mem_spannerProblem_iff` tie the definitions to the
   definition of the paper, to its Lemma 2.1, and to graphs on the vertices `0, …, n - 1`.
-* `theorem2_2`, `theorem2_2_two` and `directed_npComplete`: finding a sparsest spanner is NP-complete.
-  Polynomial time is that of CSLib's multi-tape Turing machines, and instances are lists of numbers
-  in binary.
+* `theorem2_2`, `theorem2_2_two` and `directed_npComplete`: deciding whether a graph has a
+  `t`-spanner with at most `m` edges is NP-complete. Polynomial time is that of CSLib's multi-tape
+  Turing machines, and instances are lists of numbers in binary.
 * `theorem2_4`, `corollary2_5`, `corollary2_6`, `theorem3_2`, `lemma2_10`, `theorem3_7` and
   `theorem3_18` are the upper bounds. The bounds `O(f)` are given with their constants. Where the paper
   says that a spanner can be constructed in polynomial time, a second theorem, whose name ends in
-  `_polyTime`, says that one algorithm computes such a spanner for every graph. Its input is the real
-  number `k` of Theorem 2.4 as a ratio `a / b` of two integers.
+  `_polyTime`, says that one algorithm computes such a spanner for every graph. In Theorem 2.4, the
+  number `k` is part of the input, next to the graph, as a ratio `a / b` of two integers.
 * `theorem2_9`, `lemma3_3`, `lemma4_1` and `theorem4_2` are the lower bounds. "There exist infinitely
   many `n`-vertex graphs" is proved for every large `n`. The number `r` of Theorem 2.9 and that of
   Corollary 2.6 are real numbers.
@@ -92,7 +92,7 @@ def arcs (D : Digraph V) : Set (V × V) := {a | D.Adj a.1 a.2}
 def deleteArcs (D : Digraph V) (F : Set (V × V)) : Digraph V where
   Adj u v := D.Adj u v ∧ (u, v) ∉ F
 
-/-- The (strong) edge-connectivity of a directed graph: the least number of arcs whose removal
+/-- The (strong) edge-connectivity of a finite directed graph: the least number of arcs whose removal
 leaves a directed graph that is not strongly connected. -/
 noncomputable def edgeConnectivity (D : Digraph V) : ℕ :=
   sInf {k | ∃ F ⊆ arcs D, F.ncard = k ∧ ¬ ∀ u v, Reaches (deleteArcs D F) u v}
@@ -356,9 +356,9 @@ theorem lemma4_1 {t n : ℕ} (ht : 1 ≤ t) (htn : t ≤ n) (hn : 2 ≤ n) :
 
 /-- **Theorem 4.2** (`thm:4.2`). For every `t ≥ 1` there are infinitely many `n`-vertex directed graphs
 for which every `t`-spanner requires `Ω(n² / t²)` edges: one for every `n ≥ max(t, 2)`, with the
-constant `1/2`. -/
+constant `1/2`. The graphs are strongly connected. -/
 theorem theorem4_2 {t : ℕ} (ht : 1 ≤ t) : ∀ n : ℕ, t ≤ n → 2 ≤ n →
-    ∃ D : Digraph (Fin n), (∀ u, ¬ D.Adj u u) ∧
+    ∃ D : Digraph (Fin n), (∀ u, ¬ D.Adj u u) ∧ (∀ u v, Reaches D u v) ∧
       ∀ D', IsDirectedSpanner D D' t → (n : ℝ) ^ 2 / (2 * t ^ 2) ≤ (arcs D').ncard := by
   sorry
 

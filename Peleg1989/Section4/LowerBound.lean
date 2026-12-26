@@ -325,15 +325,30 @@ theorem lemma4_1 {t n : ℕ} (ht : 1 ≤ t) (htn : t ≤ n) (hn : 2 ≤ n) :
   obtain ⟨hspanner, harcs, hlow, hup⟩ := ringDigraph_spec ht htn hn
   exact ⟨ringDigraph n t, fun u hu => hu.1 rfl, harcs, hlow, hup, hspanner⟩
 
+/-- A directed graph with positive edge-connectivity is strongly connected. -/
+theorem reaches_of_edgeConnectivity_pos {V : Type*} {D : Digraph V} (h : 0 < edgeConnectivity D)
+    (u v : V) : Reaches D u v := by
+  by_contra huv
+  refine h.ne' (Nat.eq_zero_of_le_zero (Nat.sInf_le ⟨∅, Set.empty_subset _, Set.ncard_empty _,
+    fun hD => huv ?_⟩))
+  have hD' : deleteArcs D ∅ = D := by
+    ext a b
+    simp [deleteArcs]
+  exact hD' ▸ hD u v
+
 /-- **Theorem 4.2** (`thm:4.2`). For every `t ≥ 1` there are infinitely many `n`-vertex directed
 graphs for which every `t`-spanner requires `Ω(n² / t²)` edges: one for every `n ≥ max(t, 2)`, with
-the constant `1/2`. -/
+the constant `1/2`. The graphs are strongly connected; without this condition, which the paper does
+not state, the complete bipartite graph of `bipartiteDigraph_spec` would do. -/
 theorem theorem4_2 {t : ℕ} (ht : 1 ≤ t) : ∀ n : ℕ, t ≤ n → 2 ≤ n →
-    ∃ D : Digraph (Fin n), (∀ u, ¬ D.Adj u u) ∧
+    ∃ D : Digraph (Fin n), (∀ u, ¬ D.Adj u u) ∧ (∀ u v, Reaches D u v) ∧
       ∀ D', IsDirectedSpanner D D' t → (n : ℝ) ^ 2 / (2 * t ^ 2) ≤ (arcs D').ncard := by
   intro n htn hn
-  obtain ⟨D, hloop, harcs, -, -, hspanner⟩ := lemma4_1 ht htn hn
-  exact ⟨D, hloop, fun D' hD' => (hspanner D').1 hD' ▸ harcs⟩
+  obtain ⟨D, hloop, harcs, hlow, -, hspanner⟩ := lemma4_1 ht htn hn
+  have hpos : (0 : ℝ) < edgeConnectivity D :=
+    lt_of_lt_of_le (div_pos (by exact_mod_cast (by omega : 0 < n)) (by positivity)) hlow
+  exact ⟨D, hloop, reaches_of_edgeConnectivity_pos (by exact_mod_cast hpos),
+    fun D' hD' => (hspanner D').1 hD' ▸ harcs⟩
 
 /-- **Figure 10** (`fig:10`). The graph `G` for `n = 7` and `t = 2`: `p = 1`, and the edges are
 those of `E_0`, `i → i + 1`, and those of `E_1`, `i → i + 3`. -/

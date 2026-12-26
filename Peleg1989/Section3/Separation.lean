@@ -30,9 +30,10 @@ def IsSeparatingClique (G : SimpleGraph V) (W C : Set V) : Prop :=
   C ⊆ W ∧ Maximal (G.induce W).IsClique {x : W | x.1 ∈ C} ∧
     ∀ c : (G.induce (W \ C)).ConnectedComponent, 2 * c.supp.ncard ≤ W.ncard
 
-/-- The choices of the construction: a separating clique `sep W` for each set `W` of vertices that
-the algorithm meets, a vertex `center W` of it for the star spanner, and for each vertex `v` with a
-neighbor in `sep W` one such neighbor `gate v W`, the `w_{hr}` of the paper. -/
+/-- The choices of the construction: a separating clique `sep W` for each nonempty set `W` of
+vertices, a vertex `center W` of it for the star spanner, and for each vertex `v` with a neighbor in
+`sep W` one such neighbor `gate v W`, the `w_{ht}` of the paper. The algorithm uses the choices for
+the sets `W` that it meets. -/
 structure Separation (G : SimpleGraph V) where
   /-- The separating clique `C_{ij}` of the graph `G_{ij}` induced by `W`. -/
   sep : Set V → Set V
@@ -48,17 +49,17 @@ namespace Separation
 
 variable {G : SimpleGraph V} (S : Separation G)
 
-/-- The collection `𝒢_i` of the algorithm, as sets of vertices, for `i = 1, 2, …` (and `level 0` is
-`𝒢_1`): `𝒢_1 = {G}`, and `𝒢_{i+1}` contains the connected components of `G_{ij} \ C_{ij}` for each
-`G_{ij} ∈ 𝒢_i`. -/
+/-- The collections of the algorithm, as sets of vertices: `level i` is `𝒢_{i+1}`, for
+`i = 0, 1, …`. The first is `𝒢_1 = {G}`, and `𝒢_{i+1}` contains the connected components of
+`G_{ij} \ C_{ij}` for each `G_{ij} ∈ 𝒢_i`. -/
 def level : ℕ → Set (Set V)
   | 0 => {Set.univ}
   | i + 1 => {W' | ∃ W ∈ level i, W.Nonempty ∧
       ∃ c : (G.induce (W \ S.sep W)).ConnectedComponent, W' = Subtype.val '' c.supp}
 
-/-- The set `P` of the ordered pairs `(v, C_{hr})` such that `v` is a vertex in some clique `C_{ij}`
-with `i > h` and `v` has a neighbor in the clique `C_{hr}`; the clique `C_{hr}` is given by its
-level `h` and the set of vertices of `G_{hr}`. -/
+/-- The set `P` of the ordered pairs `(v, C_{ht})` such that `v` is a vertex in some clique `C_{is}`
+with `i > h` and `v` has a neighbor in the clique `C_{ht}`; the clique `C_{ht}` is given by its
+level `h` and the set of vertices of `G_{ht}`. -/
 def pairs : Set (V × ℕ × Set V) :=
   {x | x.2.2 ∈ S.level x.2.1 ∧ x.2.2.Nonempty ∧ (∃ i > x.2.1, ∃ W ∈ S.level i, x.1 ∈ S.sep W) ∧
     ∃ w ∈ S.sep x.2.2, G.Adj x.1 w}
@@ -67,7 +68,7 @@ def pairs : Set (V × ℕ × Set V) :=
 def edges₁ : Set (Sym2 V) :=
   {e | ∃ i, ∃ W ∈ S.level i, W.Nonempty ∧ ∃ u ∈ S.sep W, u ≠ S.center W ∧ e = s(S.center W, u)}
 
-/-- The edges `E_2`: one edge `(v, w_{hr})` for each element `(v, C_{hr})` of `P`. -/
+/-- The edges `E_2`: one edge `(v, w_{ht})` for each element `(v, C_{ht})` of `P`. -/
 def edges₂ : Set (Sym2 V) := {e | ∃ x ∈ S.pairs, e = s(x.1, S.gate x.1 x.2.2)}
 
 /-- The spanner `G' = (V, E_1 ∪ E_2)`. -/
@@ -202,6 +203,45 @@ theorem existsUnique_level {h i : ℕ} (hi : h < i) {W : Set V} (hW : W ∈ S.le
   rintro W₁ hW₁ ⟨u, hu, w, hw, huw⟩
   exact (S.eq_of_mem_level_of_adj hW₀ hW₁ (hsub hu).1 hw huw).symm
 
+/-- **Section 3, the number of iterations** (`text:3-iterations`). The loop of the partition
+algorithm has at most `log₂ n + 1` iterations: `𝒢_{i+1}` is empty for `i > log₂ n`. -/
+theorem le_logb_of_nonempty_level [Finite V] {i : ℕ} (h : (S.level i).Nonempty) :
+    (i : ℝ) ≤ Real.logb 2 (Nat.card V) := by
+  cases isEmpty_or_nonempty V
+  · cases i with
+    | zero => simp
+    | succ i =>
+      obtain ⟨_, W, -, ⟨v, -⟩, -⟩ := h
+      exact isEmptyElim v
+  · obtain ⟨W, hW⟩ := h
+    have h₁ : 0 < W.ncard := (Set.ncard_pos).2 (S.nonempty_of_mem_level hW)
+    have h₂ : i ≤ Nat.log 2 (Nat.card V) := Nat.le_log_of_pow_le one_lt_two
+      ((Nat.le_mul_of_pos_left _ h₁).trans (S.ncard_mul_le hW))
+    calc (i : ℝ) ≤ Nat.log 2 (Nat.card V) := by exact_mod_cast h₂
+      _ ≤ Real.logb 2 (Nat.card V) := by exact_mod_cast Real.natLog_le_logb (Nat.card V) 2
+
+/-- **Section 3, the two sets of edges** (`text:3-disjoint`). The sets `E_1` and `E_2` are disjoint:
+the endpoints of an edge of `E_1` are in one separating clique, and those of an edge of `E_2` are in
+separating cliques of different levels. -/
+theorem disjoint_edges [Finite V] : Disjoint S.edges₁ S.edges₂ := by
+  rw [Set.disjoint_left]
+  rintro _ ⟨i, W, hW, hne, u, hu, -, rfl⟩
+    ⟨⟨v, h, W₂⟩, ⟨hW₂, -, ⟨j, hj, W₁, hW₁, hv⟩, hw⟩, he⟩
+  have hgate := (S.gate_mem v W₂ hw).1
+  dsimp only at hW₂ hj hv hgate he
+  have key : v ∈ S.sep W ∧ S.gate v W₂ ∈ S.sep W := by
+    rcases Sym2.eq_iff.1 he with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
+    · exact ⟨h₁ ▸ S.center_mem W hne, h₂ ▸ hu⟩
+    · exact ⟨h₂ ▸ hu, h₁ ▸ S.center_mem W hne⟩
+  have h₁ := (S.existsUnique_mem_sep v).unique (y₁ := (j, W₁)) (y₂ := (i, W)) ⟨hW₁, hv⟩
+    ⟨hW, key.1⟩
+  have h₂ := (S.existsUnique_mem_sep (S.gate v W₂)).unique (y₁ := (h, W₂)) (y₂ := (i, W))
+    ⟨hW₂, hgate⟩ ⟨hW, key.2⟩
+  have h₃ := congrArg Prod.fst h₁
+  have h₄ := congrArg Prod.fst h₂
+  dsimp only at h₃ h₄
+  omega
+
 /-! ### The number of edges -/
 
 /-- `|E_1| < n`: the stars are on disjoint cliques, and each has one edge fewer than vertices. -/
@@ -224,7 +264,7 @@ theorem ncard_edges₁_lt [Finite V] [Nonempty V] : S.edges₁.ncard < Nat.card 
     exact Set.mem_univ _
   exact this (by rw [hxc])
 
-/-- The levels of a member `(v, C_{hr})` of `P`: `v` is a vertex of a clique `C_{ij}` with `h < i`,
+/-- The levels of a member `(v, C_{ht})` of `P`: `v` is a vertex of a clique `C_{is}` with `h < i`,
 and `i ≤ log₂ n`. -/
 theorem lt_log_of_mem_pairs [Finite V] {x : V × ℕ × Set V} (hx : x ∈ S.pairs) :
     x.2.1 < Nat.log 2 (Nat.card V) := by
@@ -234,7 +274,7 @@ theorem lt_log_of_mem_pairs [Finite V] {x : V × ℕ × Set V} (hx : x ∈ S.pai
   have h₁ : 0 < W.ncard := (Set.ncard_pos).2 (S.nonempty_of_mem_level hW)
   exact (Nat.le_mul_of_pos_left _ h₁).trans (S.ncard_mul_le hW)
 
-/-- In a member `(v, C_{hr})` of `P`, the vertex `v` and the level `h` determine the clique: only
+/-- In a member `(v, C_{ht})` of `P`, the vertex `v` and the level `h` determine the clique: only
 one graph of `𝒢_h` is adjacent to the graph `G_{ij}` whose separating clique contains `v`. -/
 theorem injOn_pairs [Finite V] : Set.InjOn (fun x : V × ℕ × Set V => (x.1, x.2.1)) S.pairs := by
   rintro ⟨v, h, W⟩ ⟨hW, hne, ⟨i, hi, U, hU, hvU⟩, w, hw, hvw⟩ ⟨v', h', W'⟩
@@ -280,13 +320,14 @@ theorem ncard_edges₂_le [Finite V] : S.edges₂.ncard ≤ S.pairs.ncard := by
   exact Set.ncard_image_le S.finite_pairs
 
 /-- **Lemma 3.5** (`lem:3.5`). The graph `G' = (V, E_1 ∪ E_2)` has `O(n log n)` edges: `|E_1| < n`,
-`|P| ≤ n log₂ n`, and each member of `E_2` corresponds to a member of `P`. -/
+`|P| ≤ n log₂ n`, and `|E_2| ≤ |P|`, since each member of `E_2` corresponds to a member of `P`. -/
 theorem lemma3_5 [Finite V] [Nonempty V] :
     S.edges₁.ncard < Nat.card V ∧
       (S.pairs.ncard : ℝ) ≤ Nat.card V * Real.logb 2 (Nat.card V) ∧
-        (S.spanner.edgeSet.ncard : ℝ) ≤
-          Nat.card V + Nat.card V * Real.logb 2 (Nat.card V) := by
-  refine ⟨S.ncard_edges₁_lt, S.ncard_pairs_le, ?_⟩
+        S.edges₂.ncard ≤ S.pairs.ncard ∧
+          (S.spanner.edgeSet.ncard : ℝ) ≤
+            Nat.card V + Nat.card V * Real.logb 2 (Nat.card V) := by
+  refine ⟨S.ncard_edges₁_lt, S.ncard_pairs_le, S.ncard_edges₂_le, ?_⟩
   have h₁ : S.spanner.edgeSet.ncard ≤ S.edges₁.ncard + S.edges₂.ncard := by
     refine (Set.ncard_le_ncard ?_).trans (Set.ncard_union_le _ _)
     rw [spanner, SimpleGraph.edgeSet_fromEdgeSet]
@@ -302,7 +343,7 @@ theorem spanner_adj_center {i : ℕ} {W : Set V} (hW : W ∈ S.level i) (hne : W
     (hu : u ∈ S.sep W) (huc : u ≠ S.center W) : S.spanner.Adj (S.center W) u :=
   (SimpleGraph.fromEdgeSet_adj _).2 ⟨.inl ⟨i, W, hW, hne, u, hu, huc, rfl⟩, huc.symm⟩
 
-/-- The edge `(v, w_{hr})` of `E_2` that corresponds to a member `(v, C_{hr})` of `P`. -/
+/-- The edge `(v, w_{ht})` of `E_2` that corresponds to a member `(v, C_{ht})` of `P`. -/
 theorem spanner_adj_gate {x : V × ℕ × Set V} (hx : x ∈ S.pairs) :
     S.spanner.Adj x.1 (S.gate x.1 x.2.2) :=
   (SimpleGraph.fromEdgeSet_adj _).2 ⟨.inr ⟨x, hx, rfl⟩, (S.gate_mem _ _ hx.2.2.2).2.ne⟩
@@ -315,9 +356,9 @@ theorem spanner_le : S.spanner ≤ G := by
   · exact S.isClique_sep hne (S.center_mem W hne) hu huc.symm
   · exact (S.gate_mem _ _ hx.2.2.2).2
 
-/-- An edge `(u, v)` with `u` in a separating clique `C_{hr}` and `v` in a separating clique
-`C_{ij}`, `i > h`, is replaced by the edge `(v, w_{hr})` of `E_2` and a path of at most 2 edges of
-`E_1` from `w_{hr}` to `u`. -/
+/-- An edge `(u, v)` with `u` in a separating clique `C_{ht}` and `v` in a separating clique
+`C_{is}`, `i > h`, is replaced by the edge `(v, w_{ht})` of `E_2` and a path of at most 2 edges of
+`E_1` from `w_{ht}` to `u`. -/
 theorem exists_walk_length_le_three {h i : ℕ} (hi : h < i) {W W' : Set V} (hW : W ∈ S.level h)
     (hne : W.Nonempty) (hW' : W' ∈ S.level i) {u v : V} (hu : u ∈ S.sep W) (hv : v ∈ S.sep W')
     (huv : G.Adj u v) : ∃ p : S.spanner.Walk v u, p.length ≤ 3 := by
@@ -414,6 +455,6 @@ theorem theorem3_7 [Finite V] {G : SimpleGraph V} (hG : IsChordal G) :
     rw [Set.eq_empty_of_isEmpty G.edgeSet]
     simp
   · obtain ⟨S⟩ := exists_separation hG
-    exact ⟨S.spanner, S.lemma3_6, S.lemma3_5.2.2⟩
+    exact ⟨S.spanner, S.lemma3_6, S.lemma3_5.2.2.2⟩
 
 end Peleg1989

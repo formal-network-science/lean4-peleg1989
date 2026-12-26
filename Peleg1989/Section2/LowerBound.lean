@@ -60,10 +60,23 @@ theorem theorem2_9 {r : ℝ} (hr : 3 ≤ r) :
   exact hedges
 
 /-- **Section 2, after Corollary 2.6** (`text:2-tight`). For some graphs, the best possible
-improvements are only a constant factor from the construction of Corollary 2.6, in the exponent: a
-`(4r + 1)`-spanner with `O(n^{1 + 1/r})` edges always exists, and some graphs require
+improvements are only a constant factor from the construction of Corollary 2.6. The construction has
+the stretch factor `4r + 1` and `O(n^{1 + 1/r})` edges, and for some graphs every spanner with fewer
+than `n^{1 + 1/r} / 4` edges has a stretch factor greater than `r - 2`. -/
+theorem corollary2_6_lower_bound {r : ℝ} (hr : 3 ≤ r) :
+    ∃ N : ℕ, ∀ n ≥ N, ∃ G : SimpleGraph (Fin n), G.Connected ∧ ∀ (t : ℝ) G', IsSpanner G G' t →
+      (G'.edgeSet.ncard : ℝ) < 1 / 4 * (n : ℝ) ^ (1 + 1 / r) → r - 2 < t := by
+  obtain ⟨N, hN⟩ := theorem2_9 hr
+  refine ⟨N, fun n hn => ?_⟩
+  obtain ⟨G, hG, h⟩ := hN n hn
+  refine ⟨G, hG, fun t G' hG' hcard => ?_⟩
+  by_contra! ht
+  exact absurd (h G' (hG'.mono ht)) (not_le.2 hcard)
+
+/-- **Section 2, after Corollary 2.6** (`text:2-tight.exponent`), for the exponents of the numbers
+of edges: a `(4r + 1)`-spanner with `O(n^{1 + 1/r})` edges always exists, and some graphs require
 `Ω(n^{1 + 1/(4r + 3)})` edges. -/
-theorem corollary2_6_lower_bound {r : ℝ} (hr : 1 ≤ r) :
+theorem corollary2_6_lower_bound_exponent {r : ℝ} (hr : 1 ≤ r) :
     ∃ N : ℕ, ∀ n ≥ N, ∃ G : SimpleGraph (Fin n), G.Connected ∧ ∀ G', IsSpanner G G' (4 * r + 1) →
       1 / 4 * (n : ℝ) ^ (1 + 1 / (4 * r + 3)) ≤ G'.edgeSet.ncard := by
   have h := theorem2_9 (r := 4 * r + 3) (by linarith)
