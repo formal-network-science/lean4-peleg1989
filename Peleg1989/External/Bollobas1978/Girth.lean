@@ -58,7 +58,7 @@ private theorem exists_sum_pow_ceil_le {r : ℝ} {k : ℕ} (hr : 0 < r) (hk : (k
     _ ≤ x ^ k * (n : ℝ) ^ (1 - k / r) / 2 := by gcongr
     _ = n / 2 := by rw [hxk]
 
-/-- **Lemma 2.7** (`lem:2.7`), from Bollobás (*Extremal Graph Theory*, 1978). For every `r ≥ 1`
+/-- Bollobás (*Extremal Graph Theory*, 1978), cited as Lemma 2.7: for every `r ≥ 1`
 there are, for all large `n`, `n`-vertex graphs with girth `g ≥ r` and at least
 `(1/4) n^{1 + 1/r}` edges. They can be taken connected.
 

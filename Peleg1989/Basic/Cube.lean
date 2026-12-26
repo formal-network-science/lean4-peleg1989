@@ -7,7 +7,7 @@ public import Peleg1989.Basic.InformationTheory.HammingCode
 public import Peleg1989.Defs
 import CslibFrontier.Foundations.Data.Hamming
 
-/-! # Section 2: the cubes
+/-! # The cubes
 
 The neighbors of a word of the `d`-dimensional cube are the words obtained from it by a change of
 one position. Hence the cube is regular of degree `d`, the parity of the number of ones is a

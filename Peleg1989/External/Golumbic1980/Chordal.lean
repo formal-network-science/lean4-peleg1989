@@ -13,8 +13,7 @@ open Peleg1989
 
 variable {V : Type*}
 
-/-- **Split graphs are chordal** (`ext:split`), Golumbic (*Algorithmic Graph Theory and Perfect
-Graphs*, 1980).
+/-- Golumbic (*Algorithmic Graph Theory and Perfect Graphs*, 1980): split graphs are chordal.
 
 Proof: let the vertices be partitioned into a clique `X` and an independent set `Y`. In the graph
 induced by a nonempty finite set `W` of vertices, the neighbors of a vertex of `Y` are in the clique

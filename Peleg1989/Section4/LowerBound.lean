@@ -282,7 +282,7 @@ theorem ncard_ringOffsets_bounds {n t : ℕ} [NeZero n] (ht : 1 ≤ t) (htn : t 
       rw [le_div_iff₀ htpos, mul_comm]
       exact_mod_cast (Nat.le_add_left _ _).trans hlap
 
-/-- **Lemma 4.1** (`lem:4.1`), for the graph of its proof. For every `t ≥ 1` and `n ≥ t`, `n ≥ 2`,
+/-- Lemma 4.1 for the graph of its proof. For every `t ≥ 1` and `n ≥ t`, `n ≥ 2`,
 the only `t`-spanner of the graph is itself; it has `Ω(n² / t²)` edges, and its directed
 edge-connectivity is `Θ(n / t²)` when `n ≥ t²` (and 1 otherwise). The paper states the
 edge-connectivity without an argument; the proof is that of `edgeConnectivity_cayleyDigraph`, for

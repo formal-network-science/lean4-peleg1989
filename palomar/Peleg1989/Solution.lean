@@ -50,7 +50,7 @@ integers `t, m ≥ 1`, whether `G` has a `t`-spanner with `m` or fewer edges, is
 theorem theorem2_2 : NPComplete encInstance SpannerProblem :=
   Peleg1989.theorem2_2
 
-/-- **Theorem 2.2** (`thm:2.2`), the case that its proof reduces to: the problem is NP-complete even
+/-- **Theorem 2.2** (`thm:2.2.two`), the case that its proof reduces to: the problem is NP-complete even
 for fixed `t = 2`, and for connected graphs. -/
 theorem theorem2_2_two :
     NPComplete encInstance {x ∈ SpannerProblem | x.2.1 = 2 ∧ (graph x.1).Connected} :=
@@ -64,7 +64,7 @@ theorem theorem2_4 {V : Type*} [Fintype V] (G : SimpleGraph V) {k : ℝ} (hk : 1
       (G'.edgeSet.ncard : ℝ) ≤ k * Fintype.card V :=
   Peleg1989.theorem2_4 G hk hkn
 
-/-- **Theorem 2.4** (`thm:2.4`), the construction: a polynomial-time algorithm computes, from a
+/-- **Theorem 2.4** (`thm:2.4.alg`), the construction: a polynomial-time algorithm computes, from a
 graph and `k = a / b` with `1 < k < n`, the edges of a `(4 log_k n + 1)`-spanner with at most `k n`
 edges. -/
 theorem theorem2_4_polyTime :
@@ -82,7 +82,7 @@ theorem corollary2_5 {V : Type*} [Fintype V] (G : SimpleGraph V) :
       G'.edgeSet.ncard ≤ 2 * Fintype.card V :=
   Peleg1989.corollary2_5 G
 
-/-- **Corollary 2.5** (`cor:2.5`), the construction. -/
+/-- **Corollary 2.5** (`cor:2.5.alg`), the construction. -/
 theorem corollary2_5_polyTime :
     ∃ f : GraphData → List (ℕ × ℕ), PolyTime f encGraph encEdges ∧ ∀ x : GraphData,
       IsSpanner (graph x) (graph (x.1, f x)) (4 * Real.logb 2 (Nat.card {v // v ∈ x.1}) + 1) ∧
@@ -96,7 +96,7 @@ theorem corollary2_6 {V : Type*} [Fintype V] (G : SimpleGraph V) {r : ℝ} (hr :
       (G'.edgeSet.ncard : ℝ) ≤ (Fintype.card V : ℝ) ^ (1 + 1 / r) :=
   Peleg1989.corollary2_6 G hr
 
-/-- **Corollary 2.6** (`cor:2.6`), the construction: for every fixed real `r ≥ 1`, a polynomial-time
+/-- **Corollary 2.6** (`cor:2.6.alg`), the construction: for every fixed real `r ≥ 1`, a polynomial-time
 algorithm computes a `(4r + 1)`-spanner with at most `n^{1 + 1/r}` edges. -/
 theorem corollary2_6_polyTime {r : ℝ} (hr : 1 ≤ r) :
     ∃ f : GraphData → List (ℕ × ℕ), PolyTime f encGraph encEdges ∧ ∀ x : GraphData,
@@ -148,7 +148,7 @@ theorem theorem3_18 {V : Type*} [Finite V] {G : SimpleGraph V} (hG : IsChordal G
     ∃ G', IsSpanner G G' 5 ∧ G'.edgeSet.ncard ≤ 2 * Nat.card V - 2 :=
   Peleg1989.theorem3_18 hG
 
-/-- **Theorem 3.18** (`thm:3.18`), the construction: a polynomial-time algorithm computes, from a
+/-- **Theorem 3.18** (`thm:3.18.alg`), the construction: a polynomial-time algorithm computes, from a
 chordal graph, the edges of a 5-spanner with at most `2n - 2` edges. -/
 theorem theorem3_18_polyTime :
     ∃ f : GraphData → List (ℕ × ℕ), PolyTime f encGraph encEdges ∧

@@ -12,8 +12,7 @@ namespace External.Gilbert1984
 
 open Peleg1989 SimpleGraph
 
-/-- **Theorem 3.4** (`thm:3.4`), from Gilbert, Rose and Edenbrandt (1984). Every `n`-vertex chordal
-graph `G` contains a maximal clique `C` such that if the vertices in `C` are deleted from `G`, every
+/-- Gilbert, Rose and Edenbrandt (1984), cited as Theorem 3.4: every `n`-vertex chordal graph `G` contains a maximal clique `C` such that if the vertices in `C` are deleted from `G`, every
 connected component in the graph induced by any remaining vertices is of size at most `n / 2`.
 
 Proof: take a clique tree of `G` (Theorem 3.8). The maximal cliques that meet a given connected set

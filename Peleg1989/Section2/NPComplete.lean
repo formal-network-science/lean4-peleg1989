@@ -399,7 +399,7 @@ integers `t, m ≥ 1`, whether `G` has a `t`-spanner with `m` or fewer edges, is
 theorem theorem2_2 : NPComplete encInstance SpannerProblem :=
   npComplete_of_subset spannerProblem_mem_NP le_rfl fun _ hx _ _ => hx
 
-/-- **Theorem 2.2** (`thm:2.2`), the case that its proof reduces to: the problem is NP-complete even
+/-- **Theorem 2.2** (`thm:2.2.two`), the case that its proof reduces to: the problem is NP-complete even
 for fixed `t = 2`, and for connected graphs. -/
 theorem theorem2_2_two :
     NPComplete encInstance {x ∈ SpannerProblem | x.2.1 = 2 ∧ (graph x.1).Connected} :=

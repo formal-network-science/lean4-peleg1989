@@ -198,7 +198,7 @@ theorem exists_partition_finset (G : SimpleGraph V) {k N : ℝ} (hk : 1 < k) (W 
       rw [hcard] at hdens
       linarith
 
-/-- **Lemma 2.3** (`lem:2.3`), from Awerbuch (1985). Every `n`-vertex graph `G` has, for every
+/-- Awerbuch (1985), cited as Lemma 2.3: every `n`-vertex graph `G` has, for every
 `1 < k < n`, a `(log_k n)`-partition `P` with density `ρ(P) ≤ (k - 1) n`.
 
 Proof: ball growing. While a set `W` of vertices remains, let `B_j` be the ball of radius `j` around

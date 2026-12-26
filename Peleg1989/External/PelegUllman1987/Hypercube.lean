@@ -1,7 +1,6 @@
 module
 
-public import Peleg1989.Section2.Cube
-public import Peleg1989.Section2.Spanner
+public import Peleg1989.Basic.Cube
 
 /-! # Peleg and Ullman 1987: sparse 3-spanners of the hypercubes
 
@@ -43,16 +42,18 @@ def detourGraph (G : SimpleGraph α) (H : SimpleGraph β) (p : α → α) (q : �
 variable {G : SimpleGraph α} {H : SimpleGraph β} {p : α → α} {q : β → β} {A : Set α} {B : Set β}
 
 /-- When `p` and `q` send each vertex to a dominating vertex of `A` and of `B`, the graph of detours
-is a 3-spanner of the box product: the edge `(x, y)(x', y)` is replaced by the path
+is a subgraph of the box product in which a walk of at most three edges joins the ends of every edge
+of the product: the edge `(x, y)(x', y)` is replaced by the path
 `(x, y), (x, q y), (x', q y), (x', y)`, and similarly in the other direction. -/
-theorem isSpanner_detourGraph (hp : ∀ x, p x ∈ A ∧ (x = p x ∨ G.Adj x (p x)))
+theorem exists_walk_detourGraph (hp : ∀ x, p x ∈ A ∧ (x = p x ∨ G.Adj x (p x)))
     (hq : ∀ y, q y ∈ B ∧ (y = q y ∨ H.Adj y (q y))) :
-    IsSpanner (G □ H) (detourGraph G H p q A B) 3 := by
+    detourGraph G H p q A B ≤ G □ H ∧
+      ∀ u v, (G □ H).Adj u v → ∃ w : (detourGraph G H p q A B).Walk u v, w.length ≤ 3 := by
   have hle : detourGraph G H p q A B ≤ G □ H := by
     rintro u v (⟨h, h', -⟩ | ⟨h, h', -⟩)
     · exact Or.inl ⟨h, h'⟩
     · exact Or.inr ⟨h, h'⟩
-  rw [isSpanner_iff_walk hle]
+  refine ⟨hle, ?_⟩
   rintro ⟨x, y⟩ ⟨x', y'⟩ (⟨h, h'⟩ | ⟨h, h'⟩)
   · simp only at h h'
     subst h'
@@ -123,18 +124,29 @@ theorem ncard_edgeSet_detourGraph_le [Finite α] [Finite β] :
 
 end Product
 
-/-- The `(a + b)`-dimensional cube, with `a ≤ b + 1` and `b ≤ a + 1`, has a 3-spanner with at most
-`4 · 2^{a + b}` edges. -/
+/-- The `(a + b)`-dimensional cube, with `a ≤ b + 1` and `b ≤ a + 1`, has a subgraph with at most
+`4 · 2^{a + b}` edges in which a walk of at most three edges joins the ends of every edge of the
+cube. -/
 theorem exists_spanner_cube_add {a b : ℕ} (hab : a ≤ b + 1) (hba : b ≤ a + 1) :
-    ∃ G', IsSpanner (cube (a + b)) G' 3 ∧ G'.edgeSet.ncard ≤ 4 * 2 ^ (a + b) := by
+    ∃ G' ≤ cube (a + b), (∀ x y, (cube (a + b)).Adj x y → ∃ w : G'.Walk x y, w.length ≤ 3) ∧
+      G'.edgeSet.ncard ≤ 4 * 2 ^ (a + b) := by
   obtain ⟨A, hA, hA'⟩ := HammingCode.exists_dominating_words a
   obtain ⟨B, hB, hB'⟩ := HammingCode.exists_dominating_words b
   choose p hpA hp using hA'
   choose q hqB hq using hB'
-  have hS : IsSpanner (cube a □ cube b) (detourGraph (cube a) (cube b) p q A B) 3 :=
-    isSpanner_detourGraph (fun x => ⟨hpA x, (hp x).imp id cube_adj_iff.2⟩)
+  obtain ⟨hle, hwalk⟩ :=
+    exists_walk_detourGraph (G := cube a) (H := cube b) (fun x => ⟨hpA x, (hp x).imp id cube_adj_iff.2⟩)
       fun y => ⟨hqB y, (hq y).imp id cube_adj_iff.2⟩
-  refine ⟨_, hS.of_iso (cubeProdIso a b), ?_⟩
+  let e := cubeProdIso a b
+  let e' := SimpleGraph.Iso.map e.toEquiv (detourGraph (cube a) (cube b) p q A B)
+  refine ⟨(detourGraph (cube a) (cube b) p q A B).map e.toEquiv.toEmbedding, ?_, ?_, ?_⟩
+  · rw [SimpleGraph.map_le_iff_le_comap]
+    exact fun u v h => e.map_adj_iff.2 (hle h)
+  · intro x y hxy
+    obtain ⟨w, hw⟩ := hwalk _ _ (e.symm.map_adj_iff.2 hxy)
+    have hx : e'.toHom (e.symm x) = x := e.apply_symm_apply x
+    have hy : e'.toHom (e.symm y) = y := e.apply_symm_apply y
+    exact ⟨(w.map e'.toHom).copy hx hy, by rwa [Walk.length_copy, Walk.length_map]⟩
   rw [SimpleGraph.edgeSet_map, Set.ncard_image_of_injective _ (Function.Embedding.injective _)]
   have key : ∀ {m n k : ℕ}, n ≤ m + 1 → k * (m + 1) ≤ 2 * 2 ^ m →
       k * (cube n).edgeSet.ncard ≤ 2 ^ m * 2 ^ n := by
@@ -155,8 +167,9 @@ theorem exists_spanner_cube_add {a b : ℕ} (hab : a ≤ b + 1) (hba : b ≤ a +
   rw [pow_add]
   omega
 
-/-- **Lemma 2.10** (`lem:2.10`), from Peleg and Ullman (1987). For every `d ≥ 0` the
-`d`-dimensional cube has a 3-spanner with fewer than `7 · 2^d` edges.
+/-- Peleg and Ullman (1987), cited as Lemma 2.10: for every `d ≥ 0` the `d`-dimensional cube has a
+3-spanner with fewer than `7 · 2^d` edges. The 3-spanner is given as a subgraph in which a walk of
+at most three edges joins the ends of every edge of the cube.
 
 Proof (not necessarily that of the source): with `d = a + b`, where `a` and `b` differ by at most
 one, the `d`-dimensional cube is the box product of the cubes of dimensions `a` and `b`, which have
@@ -166,11 +179,12 @@ with at most `2 · 2^d` edges, and keeps the copies of the cube of dimension `b`
 of the cube of dimension `a` over `B`, with at most `2^d` edges in each direction. This gives the
 bound `4 · 2^d`. -/
 theorem exists_spanner_cube (d : ℕ) :
-    ∃ G', IsSpanner (cube d) G' 3 ∧ G'.edgeSet.ncard < 7 * 2 ^ d := by
+    ∃ G' ≤ cube d, (∀ x y, (cube d).Adj x y → ∃ w : G'.Walk x y, w.length ≤ 3) ∧
+      G'.edgeSet.ncard < 7 * 2 ^ d := by
   obtain ⟨a, b, rfl, hab, hba⟩ : ∃ a b, a + b = d ∧ a ≤ b + 1 ∧ b ≤ a + 1 :=
     ⟨d / 2, d - d / 2, by omega, by omega, by omega⟩
-  obtain ⟨G', hG', h⟩ := exists_spanner_cube_add hab hba
+  obtain ⟨G', hle, hG', h⟩ := exists_spanner_cube_add hab hba
   have : 0 < 2 ^ (a + b) := by positivity
-  exact ⟨G', hG', by omega⟩
+  exact ⟨G', hle, hG', by omega⟩
 
 end External.PelegUllman1987

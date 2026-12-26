@@ -280,8 +280,11 @@ theorem cube_two_spanner :
 
 /-- **Lemma 2.10** (`lem:2.10`). For every `d ≥ 0` the `d`-dimensional cube has a 3-spanner with
 fewer than `7 · 2^d` edges. -/
-theorem lemma2_10 (d : ℕ) : ∃ G', IsSpanner (cube d) G' 3 ∧ G'.edgeSet.ncard < 7 * 2 ^ d :=
-  External.PelegUllman1987.exists_spanner_cube d
+theorem lemma2_10 (d : ℕ) : ∃ G', IsSpanner (cube d) G' 3 ∧ G'.edgeSet.ncard < 7 * 2 ^ d := by
+  obtain ⟨G', hle, hwalk, hcard⟩ := External.PelegUllman1987.exists_spanner_cube d
+  refine ⟨G', (isSpanner_iff_walk hle 3).2 fun x y hxy => ?_, hcard⟩
+  obtain ⟨w, hw⟩ := hwalk x y hxy
+  exact ⟨w, by exact_mod_cast hw⟩
 
 /-- **Section 2, the hypercubes** (`text:2-cubes`). Optimal spanners do exist for the
 hypercubes. -/
