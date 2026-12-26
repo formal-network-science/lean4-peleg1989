@@ -163,9 +163,14 @@ automation:
     - method: "agent"
       models: ["claude-opus-5-6"]
       framework: "Claude Code 2.1.358, in the VS Code extension"
-      tool_setup: "TO FILL"
+      tool_setup: >-
+        The formalize-math-paper skill, version 4.8.3 (https://github.com/vltanh/formalize-math-paper): a main
+        session that wrote the inventory, the definitions, the statements, the Challenge and the documents and
+        ran the checks, and sub-agents (21 in all, at most 16 at once): writers of the proofs of each part of
+        the paper, of the reductions and of the algorithms on Turing machines, and independent reviewers of
+        the statements, the proofs, the findings and the literature.
       cost:
-        wall_time: "TO FILL"
+        wall_time: "1.7 h elapsed; 3.7 h of sub-agent work"
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
