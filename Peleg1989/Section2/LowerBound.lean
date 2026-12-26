@@ -60,9 +60,10 @@ theorem theorem2_9 {r : ℝ} (hr : 3 ≤ r) :
   exact hedges
 
 /-- **Section 2, after Corollary 2.6** (`text:2-tight`). For some graphs, the best possible
-improvements are only a constant factor from the construction of Corollary 2.6. The construction has
-the stretch factor `4r + 1` and `O(n^{1 + 1/r})` edges, and for some graphs every spanner with fewer
-than `n^{1 + 1/r} / 4` edges has a stretch factor greater than `r - 2`. -/
+improvements are only a constant factor from the construction of Corollary 2.6, here in the stretch
+factor. The construction has the stretch factor `4r + 1` and `O(n^{1 + 1/r})` edges, and for some
+graphs every spanner with fewer than `n^{1 + 1/r} / 4` edges has a stretch factor greater than `r -
+2`. -/
 theorem corollary2_6_lower_bound {r : ℝ} (hr : 3 ≤ r) :
     ∃ N : ℕ, ∀ n ≥ N, ∃ G : SimpleGraph (Fin n), G.Connected ∧ ∀ (t : ℝ) G', IsSpanner G G' t →
       (G'.edgeSet.ncard : ℝ) < 1 / 4 * (n : ℝ) ^ (1 + 1 / r) → r - 2 < t := by

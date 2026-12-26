@@ -36,8 +36,8 @@ theorem exists_path_of_reaches {V : Type*} {D : Digraph V} {u v : V} (h : Reache
         by rwa [List.getLast?_cons_cons]⟩
 
 /-- **Section 4, graphs with unique paths** (`text:4-unique`). For the directed graphs that have at
-most one directed path between any two nodes, no proper subgraph is a spanner. The graphs of the
-paper have no loops. -/
+most one directed path between any two nodes, no proper subgraph is a spanner. (The paper says "no
+subgraph".) Loops are excluded: the paper defines spanners for simple graphs. -/
 theorem eq_of_uniquePaths {V : Type*} {D D' : Digraph V} (hloop : ∀ u, ¬ D.Adj u u)
     (hD : UniquePaths D) {t : ℝ} (h : IsDirectedSpanner D D' t) : D' = D := by
   refine le_antisymm h.1 fun u v huv => ?_
@@ -90,7 +90,7 @@ theorem bipartiteDigraph_spec (m : ℕ) :
 
 /-- The graph of the proof of Lemma 4.1. Its vertices are `0, …, n - 1`, arranged in a ring, and its
 edges are those of `E_l = {i → (i + l t + 1) mod n}` for `0 ≤ l ≤ p`, where `p = ⌊(n - t) / t²⌋`.
-For `t = 1` the edges of `E_{n-1}` would be loops, which are left out. -/
+Departure from the paper: for `t = 1` the edges of `E_{n-1}` are loops, which are left out. -/
 def ringDigraph (n t : ℕ) : Digraph (Fin n) where
   Adj i j := i ≠ j ∧ ∃ l ≤ (n - t) / t ^ 2, j.val = (i.val + l * t + 1) % n
 
@@ -129,8 +129,9 @@ sequence traverses the distance `m + t Σ l_j`, which is at least `1` and at mos
 the omitted edge traverses `l t + 1`, which is also between `1` and `n`. Both lead from `i` to `i'`,
 so that `m + t Σ l_j = l t + 1`, which is impossible for `2 ≤ m ≤ t`.
 
-When `t + t² p = n`, as for `n = 6` and `t = 2`, a sequence of `t` edges of `E_p` completes exactly
-one lap around the ring. The argument needs only that both distances are between `1` and `n`. -/
+Departure from the paper: the paper concludes from `t + t² p ≤ n` that the sequence cannot complete
+a whole lap around the ring. When `t + t² p = n`, as for `n = 6` and `t = 2`, `t` edges of `E_p`
+complete exactly one lap. The proof uses that both distances are between `1` and `n`. -/
 theorem isDirectedSpanner_ringDigraph_iff {t n : ℕ} (ht : 1 ≤ t) (htn : t ≤ n)
     (D' : Digraph (Fin n)) :
     IsDirectedSpanner (ringDigraph n t) D' t ↔ D' = ringDigraph n t := by
@@ -314,8 +315,10 @@ theorem edgeConnectivity_ringDigraph {t n : ℕ} (ht : 2 ≤ t) (htn : t ≤ n) 
 
 /-- **Lemma 4.1** (`lem:4.1`). For every `t ≥ 1` and `n ≥ t` there exists an `n`-vertex directed
 graph `G` with `Ω(n² / t²)` edges and `O(n / t²)` directed edge-connectivity for which the only
-`t`-spanner is `G` itself. The edge-connectivity is also `Ω(n / t²)`. For `n = 1` the only graph has
-no edge: the bounds need `n ≥ 2`. -/
+`t`-spanner is `G` itself. The edge-connectivity is at least `n / (2 t²)` and at most `n / t² + 1`.
+For `n = t` the graph of the proof is a directed cycle, whose edge-connectivity is 1, so that no
+constant makes it `O(n / t²)` for all `t`. For `n = 1` the only graph without loops has no edge: the
+bounds need `n ≥ 2`. -/
 theorem lemma4_1 {t n : ℕ} (ht : 1 ≤ t) (htn : t ≤ n) (hn : 2 ≤ n) :
     ∃ D : Digraph (Fin n), (∀ u, ¬ D.Adj u u) ∧
       (n : ℝ) ^ 2 / (2 * t ^ 2) ≤ (arcs D).ncard ∧
@@ -338,8 +341,9 @@ theorem reaches_of_edgeConnectivity_pos {V : Type*} {D : Digraph V} (h : 0 < edg
 
 /-- **Theorem 4.2** (`thm:4.2`). For every `t ≥ 1` there are infinitely many `n`-vertex directed
 graphs for which every `t`-spanner requires `Ω(n² / t²)` edges: one for every `n ≥ max(t, 2)`, with
-the constant `1/2`. The graphs are strongly connected; without this condition, which the paper does
-not state, the complete bipartite graph of `bipartiteDigraph_spec` would do. -/
+the constant `1/2`. The graphs are strongly connected; without this condition, which the paper
+states only in the text before Lemma 4.1 ("high (strong) edge-connectivity"), the complete bipartite
+graph of `bipartiteDigraph_spec` would do. -/
 theorem theorem4_2 {t : ℕ} (ht : 1 ≤ t) : ∀ n : ℕ, t ≤ n → 2 ≤ n →
     ∃ D : Digraph (Fin n), (∀ u, ¬ D.Adj u u) ∧ (∀ u v, Reaches D u v) ∧
       ∀ D', IsDirectedSpanner D D' t → (n : ℝ) ^ 2 / (2 * t ^ 2) ≤ (arcs D').ncard := by

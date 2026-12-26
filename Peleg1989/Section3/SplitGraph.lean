@@ -229,7 +229,9 @@ theorem exists_prime_sqrt {n : ℕ} (hn : 16 ≤ n) :
 
 /-- **Lemma 3.3** (`lem:3.3`). There exist infinitely many `n`-vertex chordal graphs `G = (V, E)`
 for which every 2-spanner requires `Ω(n^{1.5})` edges. They are split graphs, and there is one,
-connected, for every large `n`. -/
+connected, for every large `n`. The paper extends the construction to general `n` by a prime
+`√n / 4 < q < √n / 2` and does not say where the further vertices go. Here `q ≤ √n / 2`, and each
+further vertex is joined to one point of `X`. -/
 theorem lemma3_3 : ∃ c > (0 : ℝ), ∃ N : ℕ, ∀ n ≥ N, ∃ G : SimpleGraph (Fin n),
     G.Connected ∧ IsSplit G ∧ IsChordal G ∧
       ∀ G', IsSpanner G G' 2 → c * (n : ℝ) ^ (1.5 : ℝ) ≤ G'.edgeSet.ncard := by

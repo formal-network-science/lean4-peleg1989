@@ -199,16 +199,15 @@ theorem exists_partition_finset (G : SimpleGraph V) {k N : ℝ} (hk : 1 < k) (W 
       linarith
 
 /-- Awerbuch (1985), cited as Lemma 2.3: every `n`-vertex graph `G` has, for every
-`1 < k < n`, a `(log_k n)`-partition `P` with density `ρ(P) ≤ (k - 1) n`.
+`k > 1`, a `(log_k n)`-partition `P` with density `ρ(P) ≤ (k - 1) n`.
 
-Proof: ball growing. While a set `W` of vertices remains, let `B_j` be the ball of radius `j` around
-a vertex `c ∈ W` in the graph induced by `W`, and take the least `j` with
-`|B_{j + 1}| ≤ k |B_j|`. Then `k ^ j ≤ |B_j| ≤ n`, so `j ≤ log_k n`. The cluster is `B_j`, with the
-center `c`, and it leaves `W`. Each pair of neighboring clusters is charged to the one that is
-created first: the other one contains a vertex of `B_{j + 1} \ B_j`, so the cluster `B_j` is charged
-at most `(k - 1) |B_j|` times, and the sum over the clusters is at most `(k - 1) n`. -/
-theorem exists_partition {V : Type*} [Fintype V] (G : SimpleGraph V) {k : ℝ} (hk : 1 < k)
-    (_hkn : k < Fintype.card V) :
+Proof (not necessarily the source's): ball growing. While a set `W` of vertices remains, let `B_j`
+be the ball of radius `j` around a vertex `c ∈ W` in the graph induced by `W`, and take the least
+`j` with `|B_{j + 1}| ≤ k |B_j|`. Then `k ^ j ≤ |B_j| ≤ n`, so `j ≤ log_k n`. The cluster is `B_j`,
+with the center `c`, and it leaves `W`. Each pair of neighboring clusters is charged to the one that
+is created first: the other one contains a vertex of `B_{j + 1} \ B_j`, so the cluster `B_j` is
+charged at most `(k - 1) |B_j|` times, and the sum over the clusters is at most `(k - 1) n`. -/
+theorem exists_partition {V : Type*} [Fintype V] (G : SimpleGraph V) {k : ℝ} (hk : 1 < k) :
     ∃ P, IsClusterPartition G (Real.logb k (Fintype.card V)) P ∧
       (density G P : ℝ) ≤ (k - 1) * Fintype.card V := by
   obtain ⟨P, hsub, hcov, hdisj, hwalk, hdens⟩ :=

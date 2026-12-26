@@ -38,17 +38,17 @@ private theorem one_lt_ratio {a b : ℕ} (hb : 0 < b) (hab : b < a) : (1 : ℝ) 
   exact_mod_cast hab
 
 /-- **Lemma 2.3** (`lem:2.3.alg`), the construction: a polynomial-time algorithm computes, from a
-graph and `k = a / b` with `1 < k < n`, a `(log_k n)`-partition with density at most `(k - 1) n`. -/
+graph and `k = a / b` with `k > 1`, a `(log_k n)`-partition with density at most `(k - 1) n`. -/
 theorem lemma2_3_polyTime :
     ∃ f : GraphData × ℕ × ℕ → List (ℕ × List ℕ),
       PolyTime f encInstance (encList (encProd encNat (encList encNat))) ∧
-      ∀ (x : GraphData) (a b : ℕ), 0 < b → b < a → a < b * Nat.card {v // v ∈ x.1} →
+      ∀ (x : GraphData) (a b : ℕ), 0 < b → b < a →
         IsClusterPartition (graph x) (Real.logb (a / b) (Nat.card {v // v ∈ x.1}))
           (clustersOfList x.1 (f (x, a, b))) ∧
         (density (graph x) (clustersOfList x.1 (f (x, a, b))) : ℝ) ≤
           (a / b - 1) * Nat.card {v // v ∈ x.1} := by
   refine ⟨fun y => (clusters y.1 (ratioTest y.2.1 y.2.2)).map fun C => (C.1, verts C.2),
-    polyTime_iff.2 ?_, fun x a b hb hab _ => ?_⟩
+    polyTime_iff.2 ?_, fun x a b hb hab => ?_⟩
   · have hL := computableInPolyTime_clusters (enc := encInstance) (g := fun y => y.1)
       (stop := fun y => ratioTest y.2.1 y.2.2) (fst _ _)
       (computableInPolyTime_ratioTest (snd _ _).fst' (snd _ _).snd')
@@ -64,16 +64,16 @@ theorem lemma2_3_polyTime :
       density_clusters_le (isRatioTest_ratioTest hb) hk.le hP⟩
 
 /-- **Theorem 2.4** (`thm:2.4.alg`), the construction: a polynomial-time algorithm computes, from a
-graph and `k = a / b` with `1 < k < n`, the edges of a `(4 log_k n + 1)`-spanner with at most `k n`
+graph and `k = a / b` with `k > 1`, the edges of a `(4 log_k n + 1)`-spanner with at most `k n`
 edges. -/
 theorem theorem2_4_polyTime :
     ∃ f : GraphData × ℕ × ℕ → List (ℕ × ℕ), PolyTime f encInstance encEdges ∧
-      ∀ (x : GraphData) (a b : ℕ), 0 < b → b < a → a < b * Nat.card {v // v ∈ x.1} →
+      ∀ (x : GraphData) (a b : ℕ), 0 < b → b < a →
         IsSpanner (graph x) (graph (x.1, f (x, a, b)))
           (4 * Real.logb (a / b) (Nat.card {v // v ∈ x.1}) + 1) ∧
         ((graph (x.1, f (x, a, b))).edgeSet.ncard : ℝ) ≤ a / b * Nat.card {v // v ∈ x.1} := by
   refine ⟨fun y => spannerEdges y.1 (ratioTest y.2.1 y.2.2), polyTime_iff.2 ?_,
-    fun x a b hb hab _ => ?_⟩
+    fun x a b hb hab => ?_⟩
   · exact computableInPolyTime_spannerEdges (enc := encInstance) (g := fun y => y.1)
       (stop := fun y => ratioTest y.2.1 y.2.2) (fst _ _)
       (computableInPolyTime_ratioTest (snd _ _).fst' (snd _ _).snd')
@@ -82,20 +82,17 @@ theorem theorem2_4_polyTime :
       fun _ hj h => le_logb_of_pow_le hk hj h,
       ncard_spannerEdges_le (isRatioTest_ratioTest hb) hk.le⟩
 
-/-- **Corollary 2.5** (`cor:2.5.alg`), the construction: the algorithm of Theorem 2.4 with `k = 2`.
-Its bounds do not need `k < n`, so that graphs with at most two vertices are not a separate case. -/
+/-- **Corollary 2.5** (`cor:2.5.alg`), the construction: the algorithm of Theorem 2.4 with `k = 2`. -/
 theorem corollary2_5_polyTime :
     ∃ f : GraphData → List (ℕ × ℕ), PolyTime f encGraph encEdges ∧ ∀ x : GraphData,
       IsSpanner (graph x) (graph (x.1, f x)) (4 * Real.logb 2 (Nat.card {v // v ∈ x.1}) + 1) ∧
       (graph (x.1, f x)).edgeSet.ncard ≤ 2 * Nat.card {v // v ∈ x.1} := by
-  have htest : IsRatioTest (ratioTest 2 1) 2 := by
-    simpa using isRatioTest_ratioTest (a := 2) (b := 1) one_pos
-  refine ⟨fun x => spannerEdges x (ratioTest 2 1), polyTime_iff.2 ?_, fun x => ⟨?_, ?_⟩⟩
-  · exact computableInPolyTime_spannerEdges id'
-      (computableInPolyTime_ratioTest (const 2) (const 1))
-  · exact isSpanner_spannerEdges htest one_le_two
-      fun _ hj h => le_logb_of_pow_le one_lt_two hj h
-  · exact_mod_cast ncard_spannerEdges_le (x := x) htest one_le_two
+  obtain ⟨f, hf, h⟩ := theorem2_4_polyTime
+  refine ⟨fun x => f (x, 2, 1), polyTime_iff.2 ((polyTime_iff.1 hf).comp
+    (id'.prod ((const 2).prod (const 1)))), fun x => ?_⟩
+  obtain ⟨h₁, h₂⟩ := h x 2 1 one_pos one_lt_two
+  rw [Nat.cast_ofNat, Nat.cast_one, div_one] at h₁ h₂
+  exact ⟨h₁, by exact_mod_cast h₂⟩
 
 /-- **Corollary 2.6** (`cor:2.6.alg`), the construction: for every fixed real `r ≥ 1`, a
 polynomial-time algorithm computes a `(4r + 1)`-spanner with at most `n^{1 + 1/r}` edges.

@@ -1,0 +1,18 @@
+# label	difference	reason
+# The differences between the routes of the paper's proofs (paper_routes.tsv) and of the formal ones
+# that scripts/route_check.py reports, each with its reason. "*" stands for every result.
+#
+*	+lem:2.1	Lemma 2.1 is the criterion for a spanner by the edges of the graph. The paper uses it without a reference after Theorem 2.2 and Lemma 3.1.
+*	+lem:3.9	The lengths p(K) are defined by paths of H from the root to K. Such a path exists because consecutive maximal cliques of the tree share a vertex, which is Lemma 3.9; the paper does not say so (E17).
+*	+text:3-shallowest	That C(w) is well-defined is stated before Lemma 3.14 and used without a reference.
+*	+text:3-e4	That the edges of E_3 and E_4 are edges of G is stated before Lemma 3.16 and used without a reference.
+thm:2.4.alg	-lem:2.3.alg	Lemma 2.3 says that an algorithm for the partition exists. The proof runs the algorithm that proves Lemma 2.3 as a part of its own, and uses the same facts about its clusters.
+cor:2.6.alg	-thm:2.4.alg	The number k = n^{1/r} depends on n and is not a ratio of two integers. The proof runs the algorithm of Theorem 2.4 with another test for the growth of the balls.
+text:2-cube-spanner	-text:2-cube-girth	Lemma 2.8 needs a girth of at least 4, which every cube has. The girth is 4 only for d ≥ 2 (E7).
+text:3-iterations	-thm:3.4	The separating cliques chosen by the algorithm come with the property that Theorem 3.4 gives them. Theorem 3.4 is used where they are chosen, in Theorem 3.7.
+lem:3.5	-thm:3.4	As for the number of iterations.
+thm:3.7	+text:3-induced	Theorem 3.4 is applied to the graphs G_{ij}, induced subgraphs of G, which have to be chordal. The paper states this at the start of Section 3.
+lem:3.10	-thm:3.8	The proof uses the subtree property, which defines the tree T. Theorem 3.8 says that such a tree exists.
+text:3-shallowest	-thm:3.8	As for Lemma 3.10.
+lem:3.16	+thm:3.8	The bound on the number of maximal cliques is for chordal graphs, and a graph with a clique tree is chordal by Theorem 3.8.
+lem:3.17	-lem:3.15	The paper derives from Lemma 3.15 that v_{C(w)} is not in s(C(u)), and does not use it afterwards (E15).

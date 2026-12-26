@@ -67,10 +67,10 @@ theorem theorem2_2_two :
 /-- **Theorem 2.4** (`thm:2.4`). For every `n`-vertex graph `G` and for every `1 < k < n`, there
 exists a `(4 log_k n + 1)`-spanner with at most `k n` edges. -/
 theorem theorem2_4 {V : Type*} [Fintype V] (G : SimpleGraph V) {k : ℝ} (hk : 1 < k)
-    (hkn : k < Fintype.card V) :
+    (_hkn : k < Fintype.card V) :
     ∃ G', IsSpanner G G' (4 * Real.logb k (Fintype.card V) + 1) ∧
       (G'.edgeSet.ncard : ℝ) ≤ k * Fintype.card V :=
-  Peleg1989.theorem2_4 G hk hkn
+  Peleg1989.theorem2_4 G hk
 
 /-- **Theorem 2.4** (`thm:2.4.alg`), the construction: a polynomial-time algorithm computes, from a
 graph and `k = a / b` with `1 < k < n`, the edges of a `(4 log_k n + 1)`-spanner with at most `k n`
@@ -81,7 +81,8 @@ theorem theorem2_4_polyTime :
         IsSpanner (graph x) (graph (x.1, f (x, a, b)))
           (4 * Real.logb (a / b) (Nat.card {v // v ∈ x.1}) + 1) ∧
         ((graph (x.1, f (x, a, b))).edgeSet.ncard : ℝ) ≤ a / b * Nat.card {v // v ∈ x.1} :=
-  Peleg1989.theorem2_4_polyTime
+  let ⟨f, hf, h⟩ := Peleg1989.theorem2_4_polyTime
+  ⟨f, hf, fun x a b hb hab _ => h x a b hb hab⟩
 
 /-- **Corollary 2.5** (`cor:2.5`). For every `n`-vertex graph `G` there exists an
 `O(log n)`-spanner with `O(n)` edges. -/
@@ -175,8 +176,10 @@ theorem directed_npComplete : NPComplete encInstance DirectedSpannerProblem :=
 
 /-- **Lemma 4.1** (`lem:4.1`). For every `t ≥ 1` and `n ≥ t` there exists an `n`-vertex directed
 graph `G` with `Ω(n² / t²)` edges and `O(n / t²)` directed edge-connectivity for which the only
-`t`-spanner is `G` itself. The edge-connectivity is also `Ω(n / t²)`. For `n = 1` the only graph has
-no edge: the bounds need `n ≥ 2`. -/
+`t`-spanner is `G` itself. The edge-connectivity is at least `n / (2 t²)` and at most `n / t² + 1`.
+For `n = t` the graph of the proof is a directed cycle, whose edge-connectivity is 1, so that no
+constant makes it `O(n / t²)` for all `t`. For `n = 1` the only graph without loops has no edge: the
+bounds need `n ≥ 2`. -/
 theorem lemma4_1 {t n : ℕ} (ht : 1 ≤ t) (htn : t ≤ n) (hn : 2 ≤ n) :
     ∃ D : Digraph (Fin n), (∀ u, ¬ D.Adj u u) ∧
       (n : ℝ) ^ 2 / (2 * t ^ 2) ≤ (arcs D).ncard ∧

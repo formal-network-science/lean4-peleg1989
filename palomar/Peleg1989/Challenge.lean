@@ -45,10 +45,9 @@ with `sorry` proofs.
 * `theorem2_9`, `lemma3_3`, `lemma4_1` and `theorem4_2` are the lower bounds. "There exist
   infinitely many `n`-vertex graphs" is proved for every large `n`. The number `r` of Theorem 2.9
   and that of Corollary 2.6 are real numbers.
-* Lemma 4.1 is stated for `n ≥ 2`: the only directed graph with one vertex has no edge. Its bound
-  `O(n / t²)` on the edge-connectivity is `n / t² + 1`, since the edge-connectivity of a strongly
-  connected graph is at least `1` also when `n < t²`.
--/
+* Lemma 4.1 is stated for `n ≥ 2`: the only directed graph with one vertex and no loop has no edge.
+  Its bound `O(n / t²)` on the edge-connectivity is `n / t² + 1`, since the edge-connectivity of a
+  strongly connected graph is at least `1` also when `n < t²`. -/
 
 @[expose] public section
 
@@ -353,8 +352,10 @@ theorem directed_npComplete : NPComplete encInstance DirectedSpannerProblem := b
 
 /-- **Lemma 4.1** (`lem:4.1`). For every `t ≥ 1` and `n ≥ t` there exists an `n`-vertex directed
 graph `G` with `Ω(n² / t²)` edges and `O(n / t²)` directed edge-connectivity for which the only
-`t`-spanner is `G` itself. The edge-connectivity is also `Ω(n / t²)`. For `n = 1` the only graph has
-no edge: the bounds need `n ≥ 2`. -/
+`t`-spanner is `G` itself. The edge-connectivity is at least `n / (2 t²)` and at most `n / t² + 1`.
+For `n = t` the graph of the proof is a directed cycle, whose edge-connectivity is 1, so that no
+constant makes it `O(n / t²)` for all `t`. For `n = 1` the only graph without loops has no edge: the
+bounds need `n ≥ 2`. -/
 theorem lemma4_1 {t n : ℕ} (ht : 1 ≤ t) (htn : t ≤ n) (hn : 2 ≤ n) :
     ∃ D : Digraph (Fin n), (∀ u, ¬ D.Adj u u) ∧
       (n : ℝ) ^ 2 / (2 * t ^ 2) ≤ (arcs D).ncard ∧

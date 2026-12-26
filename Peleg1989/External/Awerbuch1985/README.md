@@ -3,8 +3,8 @@
 B. Awerbuch, "Complexity of network synchronization", J. ACM 32 (1985), 804–823,
 <https://doi.org/10.1145/4221.4227>. Reference [1] of the paper.
 
-**Statement** (Lemma 2.3 of the paper, p. 102). For every `n`-vertex graph `G` and every
-`1 < k < n` there is a `(log_k n)`-partition `P` of density `ρ(P) ≤ (k - 1) n`.
+**Statement** (Lemma 2.3 of the paper, p. 102, which has `1 < k < n`). For every `n`-vertex graph `G`
+and every `k > 1` there is a `(log_k n)`-partition `P` of density `ρ(P) ≤ (k - 1) n`.
 
 [`Partition.lean`](Partition.lean), `External.Awerbuch1985.exists_partition`. The partition and its
 density are `IsClusterPartition` and `density` in
@@ -19,4 +19,4 @@ partition can be constructed in polynomial time: `lemma2_3_polyTime`, in
 **Proof.** Ball growing: around a remaining vertex, the ball grows in the graph of the remaining
 vertices as long as each step multiplies its size by more than `k`. The last ball is a cluster, and
 the pairs of neighboring clusters are charged to the cluster that is made first. The article was not
-consulted. The proof does not use `k < n`.
+consulted.

@@ -57,9 +57,10 @@ private theorem exists_adj_of_walk {P Q : V → Prop} (hPQ : ∀ v, P v ∨ Q v)
 The graph `G` is connected, as the paper assumes from there on.
 
 In the proof, `T₁` is the set of the maximal cliques that can be reached from `K₁` in `T` without
-the edge `(K₁, K₂)`, and `T₂` is its complement. Departure from the paper: the paper follows the
-unique path from `K₃` to `K₂`, but `v₄` is only known to belong to some maximal clique `K₄` of `T₂`.
-The proof takes the path from `K₃` to `K₄`, which passes through `K₁` and `K₂`. -/
+the edge `(K₁, K₂)`, and `T₂` is its complement. If `K₃` is in `T₁`, then `v₄` belongs to `K₃` and to
+a maximal clique `K₄` of `T₂`, and the path from `K₃` to `K₄` begins with the path from `K₃` through
+`K₁` to `K₂`. The case of `K₃` in `T₂` is symmetric, with `v₃`. If `v₁ = v₂`, this vertex is in both
+cliques. -/
 theorem lemma3_9 [Finite V] (hc : G.Connected) {T : SimpleGraph (MaxClique G)}
     (hT : IsCliqueTree G T) {K₁ K₂ : MaxClique G} (h : T.Adj K₁ K₂) : (K₁.1 ∩ K₂.1).Nonempty := by
   have := hc.nonempty
@@ -485,7 +486,10 @@ theorem corollary3_13 [Finite V] (hc : G.Connected) {K₁ K : MaxClique G} (q : 
     ⟨hj.1.trans hm.1, hm.2.trans hk.2.1, key (hj.1.trans hm.1) hm.2 hk.2.1 hk.2.2⟩⟩⟩
 
 /-- **Lemma 3.14** (`lem:3.14`). For any maximal clique `K`, its leader `v_K` belongs to its
-supplier `s(K)`. If `s(K) ≠ R`, then `v_{s(K)} ≠ v_K`. -/
+supplier `s(K)`. If `s(K) ≠ R`, then `v_{s(K)} ≠ v_K`.
+
+Departure from the paper: the case `K = R`, where `s(R) = R` contains `v_R`, is treated apart, since
+the paper's proof starts from the final arc of a path to `K`. -/
 theorem lemma3_14 [Finite V] [LinearOrder V] (hc : G.Connected) {K S : MaxClique G} {v : V}
     (hv : T.IsLeader K v) (hS : T.IsSupplier K S) :
     v ∈ S.1 ∧ (S ≠ T.root → ¬ T.IsLeader S v) := by

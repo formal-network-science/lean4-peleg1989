@@ -16,12 +16,12 @@ namespace Peleg1989
 
 variable {V : Type*} [Fintype V]
 
-/-- **Lemma 2.3** (`lem:2.3`). For every `n`-vertex graph `G` and for every `1 < k < n` there exists
-a `(log_k n)`-partition `P` with density `ρ(P) ≤ (k - 1) n`. -/
-theorem lemma2_3 (G : SimpleGraph V) {k : ℝ} (hk : 1 < k) (hkn : k < Fintype.card V) :
+/-- **Lemma 2.3** (`lem:2.3`). For every `n`-vertex graph `G` and for every `k > 1` there exists a
+`(log_k n)`-partition `P` with density `ρ(P) ≤ (k - 1) n`. The paper states it for `1 < k < n`. -/
+theorem lemma2_3 (G : SimpleGraph V) {k : ℝ} (hk : 1 < k) :
     ∃ P, IsClusterPartition G (Real.logb k (Fintype.card V)) P ∧
       (density G P : ℝ) ≤ (k - 1) * Fintype.card V :=
-  External.Awerbuch1985.exists_partition G hk hkn
+  External.Awerbuch1985.exists_partition G hk
 
 /-- The stretch of the construction of Theorem 2.4. Let `P` be an `r`-partition of `G`, and let a
 subgraph `G'` contain, for every cluster, paths of length at most `r` from the center to the
@@ -147,79 +147,54 @@ theorem exists_spanner_of_partition (G : SimpleGraph V) {r : ℝ} {P : Finset (V
     rw [SimpleGraph.edgeSet_sup]
     exact (Set.ncard_union_le _ _).trans (Nat.add_le_add hF hS)
 
-/-- **Theorem 2.4** (`thm:2.4`). For every `n`-vertex graph `G` and for every `1 < k < n`, there
-exists a `(4 log_k n + 1)`-spanner with at most `k n` edges. -/
-theorem theorem2_4 (G : SimpleGraph V) {k : ℝ} (hk : 1 < k) (hkn : k < Fintype.card V) :
+/-- **Theorem 2.4** (`thm:2.4`). For every `n`-vertex graph `G` and for every `k > 1`, there exists
+a `(4 log_k n + 1)`-spanner with at most `k n` edges. The paper states it for `1 < k < n`, a range
+that does not contain the `k = 2` of Corollary 2.5 when `n ≤ 2`, nor the `k = n^{1/r}` of Corollary
+2.6 when `r = 1`. -/
+theorem theorem2_4 (G : SimpleGraph V) {k : ℝ} (hk : 1 < k) :
     ∃ G', IsSpanner G G' (4 * Real.logb k (Fintype.card V) + 1) ∧
       (G'.edgeSet.ncard : ℝ) ≤ k * Fintype.card V := by
-  obtain ⟨P, hP, hdens⟩ := lemma2_3 G hk hkn
+  obtain ⟨P, hP, hdens⟩ := lemma2_3 G hk
   obtain ⟨G', hG', hcard⟩ := exists_spanner_of_partition G hP
   refine ⟨G', hG', ?_⟩
   have h : (G'.edgeSet.ncard : ℝ) ≤ Fintype.card V + density G P := by exact_mod_cast hcard
   linarith
 
-/-- A graph with `n` vertices has at most `n (n - 1) / 2` edges. -/
-private theorem ncard_edgeSet_le_choose (G : SimpleGraph V) :
-    G.edgeSet.ncard ≤ (Fintype.card V).choose 2 := by
-  classical
-  rw [← SimpleGraph.coe_edgeFinset, Set.ncard_coe_finset]
-  exact G.card_edgeFinset_le_card_choose_two
-
 /-- **Corollary 2.5** (`cor:2.5`). For every `n`-vertex graph `G` there exists an
-`O(log n)`-spanner with `O(n)` edges. -/
+`O(log n)`-spanner with `O(n)` edges. It is Theorem 2.4 with `k = 2`. -/
 theorem corollary2_5 (G : SimpleGraph V) :
     ∃ G', IsSpanner G G' (4 * Real.logb 2 (Fintype.card V) + 1) ∧
       G'.edgeSet.ncard ≤ 2 * Fintype.card V := by
-  by_cases hn : 2 < Fintype.card V
-  · obtain ⟨G', hG', hcard⟩ := theorem2_4 G one_lt_two (by exact_mod_cast hn)
-    exact ⟨G', hG', by exact_mod_cast hcard⟩
-  · -- a graph with at most two vertices is its own spanner
-    refine ⟨G, isSpanner_self G ?_, (ncard_edgeSet_le_choose G).trans ?_⟩
-    · have h : 0 ≤ Real.logb 2 (Fintype.card V) := by
-        rcases Nat.eq_zero_or_pos (Fintype.card V) with h | h
-        · simp [h]
-        · exact Real.logb_nonneg one_lt_two (by exact_mod_cast h)
-      linarith
-    · refine (Nat.choose_le_pow _ _).trans ?_
-      rw [sq]
-      exact Nat.mul_le_mul_right _ (not_lt.1 hn)
+  obtain ⟨G', hG', hcard⟩ := theorem2_4 G one_lt_two
+  exact ⟨G', hG', by exact_mod_cast hcard⟩
 
 /-- **Corollary 2.6** (`cor:2.6`). For every `n`-vertex graph `G` and for every fixed `r ≥ 1`, there
-exists a `(4r + 1)`-spanner with `O(n^{1 + 1/r})` edges. The constant of the `O` is 1. -/
+exists a `(4r + 1)`-spanner with `O(n^{1 + 1/r})` edges. The constant of the `O` is 1. It is Theorem
+2.4 with `k = n^{1/r}`. Departure from the paper: for `n ≤ 1` this `k` is not greater than 1, and
+`G`, which has no edge, is its own spanner. -/
 theorem corollary2_6 (G : SimpleGraph V) {r : ℝ} (hr : 1 ≤ r) :
     ∃ G', IsSpanner G G' (4 * r + 1) ∧
       (G'.edgeSet.ncard : ℝ) ≤ (Fintype.card V : ℝ) ^ (1 + 1 / r) := by
-  have hself : IsSpanner G G (4 * r + 1) := isSpanner_self G (by linarith)
-  have hchoose : (G.edgeSet.ncard : ℝ) ≤ ((Fintype.card V).choose 2 : ℕ) :=
-    Nat.cast_le.2 (ncard_edgeSet_le_choose G)
   rcases Nat.lt_or_ge 1 (Fintype.card V) with hn | hn
   · have hn' : (1 : ℝ) < Fintype.card V := by exact_mod_cast hn
     have hn₀ : (0 : ℝ) < Fintype.card V := by linarith
-    rcases hr.eq_or_lt with rfl | hr
-    · -- for `r = 1` the bound `n ^ 2` allows all edges of `G`
-      refine ⟨G, hself, hchoose.trans ?_⟩
-      have h : (Fintype.card V).choose 2 ≤ Fintype.card V ^ 2 := Nat.choose_le_pow _ _
-      have h₂ : (1 : ℝ) + 1 / 1 = (2 : ℕ) := by norm_num
-      rw [h₂, Real.rpow_natCast]
-      exact_mod_cast h
-    · -- `k = n ^ (1 / r)` satisfies `1 < k < n` and `log_k n = r`
-      have hr₀ : 0 < r := by linarith
-      have hk : (1 : ℝ) < (Fintype.card V : ℝ) ^ (1 / r) :=
-        Real.one_lt_rpow hn' (by positivity)
-      have hkn : (Fintype.card V : ℝ) ^ (1 / r) < Fintype.card V := by
-        conv_rhs => rw [← Real.rpow_one (Fintype.card V : ℝ)]
-        exact Real.rpow_lt_rpow_of_exponent_lt hn' (by rwa [div_lt_one hr₀])
-      have hlog : Real.logb ((Fintype.card V : ℝ) ^ (1 / r)) (Fintype.card V) = r := by
-        rw [Real.logb, Real.log_rpow hn₀]
-        have := (Real.log_pos hn').ne'
-        field_simp
-      obtain ⟨G', hG', hcard⟩ := theorem2_4 G hk hkn
-      rw [hlog] at hG'
-      refine ⟨G', hG', hcard.trans_eq ?_⟩
-      rw [add_comm, Real.rpow_add hn₀, Real.rpow_one]
-  · -- a graph with at most one vertex has no edges
-    refine ⟨G, hself, hchoose.trans ?_⟩
-    rw [Nat.choose_eq_zero_of_lt (by omega), Nat.cast_zero]
+    -- `k = n ^ (1 / r)` satisfies `1 < k` and `log_k n = r`
+    have hr₀ : 0 < r := by linarith
+    have hk : (1 : ℝ) < (Fintype.card V : ℝ) ^ (1 / r) :=
+      Real.one_lt_rpow hn' (by positivity)
+    have hlog : Real.logb ((Fintype.card V : ℝ) ^ (1 / r)) (Fintype.card V) = r := by
+      rw [Real.logb, Real.log_rpow hn₀]
+      have := (Real.log_pos hn').ne'
+      field_simp
+    obtain ⟨G', hG', hcard⟩ := theorem2_4 G hk
+    rw [hlog] at hG'
+    refine ⟨G', hG', hcard.trans_eq ?_⟩
+    rw [add_comm, Real.rpow_add hn₀, Real.rpow_one]
+  · -- a graph with at most one vertex has no edge
+    have : Subsingleton V := Fintype.card_le_one_iff_subsingleton.1 hn
+    obtain rfl : G = ⊥ := Subsingleton.elim _ _
+    refine ⟨⊥, isSpanner_self ⊥ (by linarith), ?_⟩
+    rw [SimpleGraph.edgeSet_bot, Set.ncard_empty, Nat.cast_zero]
     positivity
 
 end Peleg1989

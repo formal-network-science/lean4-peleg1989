@@ -52,19 +52,19 @@ lem:3.6	lemma	1
 thm:3.7	theorem	1	lem:3.5,lem:3.6
 thm:3.8	cited	0
 ex:6	example	0
-lem:3.9	lemma	1
+lem:3.9	lemma	1	thm:3.8
 text:3-share	claim	0
-lem:3.10	lemma	1
+lem:3.10	lemma	1	thm:3.8
 lem:3.11	lemma	1	lem:3.10
 lem:3.12	lemma	1	lem:3.11
 cor:3.13	corollary	1	lem:3.12
-text:3-shallowest	claim	1
-lem:3.14	lemma	1
+text:3-shallowest	claim	1	thm:3.8
+lem:3.14	lemma	1	thm:3.8
 lem:3.15	lemma	1	lem:3.11
 text:3-e4	claim	1	lem:3.14
 text:3-overlap	claim	0
 lem:3.16	lemma	1	ext:max-cliques
-lem:3.17	lemma	1	lem:3.11,cor:3.13,lem:3.14,lem:3.15
+lem:3.17	lemma	1	thm:3.8,lem:3.11,cor:3.13,lem:3.14,lem:3.15
 thm:3.18	theorem	1	lem:3.16,lem:3.17
 thm:3.18.alg	theorem	0
 # 4. The directed case (pp. 114-115)

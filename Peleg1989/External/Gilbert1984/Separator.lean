@@ -16,11 +16,11 @@ open Peleg1989 SimpleGraph
 contains a maximal clique `C` such that if the vertices in `C` are deleted from `G`, every connected
 component in the graph induced by any remaining vertices is of size at most `n / 2`.
 
-Proof: take a clique tree of `G` (Theorem 3.8). The maximal cliques that meet a given connected set
-of vertices form a subtree. Two connected sets with more than `n / 2` vertices each have a common
-vertex, so their subtrees have a common node. By the Helly property of subtrees, some maximal clique
-`C` meets every connected set with more than `n / 2` vertices. A component of `G - C` is connected
-and does not meet `C`, so it has at most `n / 2` vertices. -/
+Proof (not necessarily the source's): take a clique tree of `G` (Theorem 3.8). The maximal cliques
+that meet a given connected set of vertices form a subtree. Two connected sets with more than `n /
+2` vertices each have a common vertex, so their subtrees have a common node. By the Helly property
+of subtrees, some maximal clique `C` meets every connected set with more than `n / 2` vertices. A
+component of `G - C` is connected and does not meet `C`, so it has at most `n / 2` vertices. -/
 theorem exists_separating_clique {V : Type*} [Finite V] {G : SimpleGraph V} (hG : IsChordal G) :
     ∃ C : MaxClique G, ∀ c : (G.induce (C.1)ᶜ).ConnectedComponent,
       2 * c.supp.ncard ≤ Nat.card V := by

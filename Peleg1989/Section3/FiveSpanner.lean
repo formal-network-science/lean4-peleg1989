@@ -55,7 +55,9 @@ theorem fiveSpanner_le [Finite V] (hc : G.Connected) : T.fiveSpanner ≤ G := by
   exact T.edges_subset hc hab.1
 
 /-- **Lemma 3.16** (`lem:3.16`). The graph `G' = (V, E_3 ∪ E_4)`, which is a subgraph of `G`, has at
-most `2n - 2` edges: `|E_3| ≤ n - 1` and `|E_4| ≤ n - 1`. -/
+most `2n - 2` edges: `|E_3| ≤ n - 1` and `|E_4| ≤ n - 1`. Departure from the paper: the paper counts
+one edge of `E_4` for each `K ≠ R`. There is none when `v_K = v_R`, and the proof counts at most one.
+-/
 theorem lemma3_16 [Finite V] (hc : G.Connected) :
     T.fiveSpanner ≤ G ∧ T.edges₃.ncard ≤ Nat.card V - 1 ∧ T.edges₄.ncard ≤ Nat.card V - 1 ∧
       T.fiveSpanner.edgeSet.ncard ≤ 2 * Nat.card V - 2 := by
@@ -152,8 +154,9 @@ supplier of `s(K_w)`.
 The proof follows the path `J_1, …, J_r` of the tree from `J_1 = s(K_u)` to `J_r = K_w`. Departure
 from the paper: `J_q` is the first clique after `J_1` whose supplier is not `J_1`, while the paper
 does not exclude `J_1`, whose supplier is another clique when it is not the root. The clique `J_2`
-has the supplier `J_1`, by Corollary 3.13 for `K_u ≠ J_1`, and because `J_1 = R` for `K_u = J_1`; so
-`q > 2`, and `J_{q-1}` has the supplier `J_1`. -/
+has the supplier `J_1`, by Corollary 3.13, since `K_u ≠ J_1`: otherwise `K_u = R`, and `K_w`, which
+shares `u` with the root, would have the supplier `R = s(K_u)`. So `q > 2`, and `J_{q-1}` has the
+supplier `J_1`. -/
 theorem isSupplier_of_isSupplier_ne [Finite V] (hc : G.Connected) {u : V}
     {Kᵤ K_w Sᵤ S_w : MaxClique G} (h : T.IsAncestor Kᵤ K_w) (hu : u ∈ Kᵤ.1) (hu' : u ∈ K_w.1)
     (hSᵤ : T.IsSupplier Kᵤ Sᵤ) (hS_w : T.IsSupplier K_w S_w) (hne : Sᵤ ≠ S_w) :
@@ -205,16 +208,7 @@ theorem isSupplier_of_isSupplier_ne [Finite V] (hc : G.Connected) {u : V}
     have hKR : Kᵤ = T.root := by
       by_contra hKR
       exact (hSᵤ.isProperAncestor hKR).2 hp
-    have hSR : Sᵤ = T.root := hp.trans hKR
-    refine hq ⟨fun h' => absurd h' (hroot le_rfl hr), fun _ => ⟨?_, ?_, fun K' hK' hlt => ?_⟩⟩
-    · simpa using hanc (Nat.zero_le 1) hr
-    · have h₁ : T.pathLength Sᵤ = 0 := by rw [hSR, pathLength_root]
-      have h₂ := T.pathLength_pos hc (hroot le_rfl hr)
-      omega
-    · have hK'₁ : K' ≠ J.getVert 1 := by rintro rfl; exact lt_irrefl _ hlt
-      have h₁ := IsProperAncestor.depth_lt ⟨hK', hK'₁⟩
-      have h₂ := hdepth hr
-      omega
+    exact hne ((hp.trans hKR).trans (hS_w.eq_root_of_mem hc (hKR ▸ hu) hu').symm)
   obtain ⟨m, rfl⟩ : ∃ m, q = m + 1 := ⟨q - 1, by omega⟩
   have hm : 1 ≤ m := by omega
   -- `s(J_q) = J_{q-1}`: otherwise `s(J_q)` is also the supplier of `J_{q-1}`, by Corollary 3.13.
@@ -284,8 +278,10 @@ private theorem exists_walk_of_eq_or_adj {H : SimpleGraph V} {x y : V} (h : x = 
 
 For an edge `(u, w)` of `G` with `d(C(u)) ≤ d(C(w))`, the spanner contains a path from `w` to
 `v_{C(w)}`, to `v_{s(C(w))}`, to `v_{s(C(u))}`, to `v_{C(u)}`, to `u`, in which two consecutive
-vertices are identical or connected by an edge of `E_3 ∪ E_4`. The cases of the paper where the path
-closes earlier are those with identical vertices. -/
+vertices are identical or connected by an edge of `E_3 ∪ E_4`. Departure from the paper: the paper
+first closes the path when `u = v_{C(w)}` or `v_{C(u)} = v_{C(w)}`, and notes by Lemma 3.15 that
+`v_{C(w)}` is not in `s(C(u))`. The rest of its argument uses none of these, and the path above
+covers all cases. -/
 theorem lemma3_17 [Finite V] (hc : G.Connected) : IsSpanner G T.fiveSpanner 5 := by
   rw [isSpanner_iff_walk (T.fiveSpanner_le hc)]
   have key : ∀ (u w : V) (Kᵤ K_w : MaxClique G), G.Adj u w → T.IsShallowest u Kᵤ →

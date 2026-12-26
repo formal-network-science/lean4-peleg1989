@@ -6,7 +6,7 @@ What the paper's sections and the cited results use and that is not about spanne
 | --- | --- |
 | [`Chordal/`](Chordal) | chordal graphs: induced cycles, simplicial vertices and Dirac's theorem, maximal cliques, clique trees and their subtrees, the Helly property of the subtrees of a tree |
 | [`RootedTree.lean`](RootedTree.lean) | ancestors, depths and paths of a tree with a root, by distances |
-| [`Combinatorics/`](Combinatorics) | the sum of the degrees with `Set.ncard`; shortest-paths trees |
+| [`Combinatorics/`](Combinatorics) | the sum of the degrees with `Set.ncard`; shortest-paths trees; trees from parent pointers |
 | [`LargeGirth.lean`](LargeGirth.lean) | dense graphs of large girth, by maximality |
 | [`Cube.lean`](Cube.lean) | the hypercubes: degree, girth, products |
 | [`InformationTheory/HammingCode.lean`](InformationTheory/HammingCode.lean) | dominating sets of the binary words from Hamming codes |

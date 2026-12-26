@@ -62,17 +62,17 @@ private theorem exists_sum_pow_ceil_le {r : ℝ} {k : ℕ} (hr : 0 < r) (hk : (k
 there are, for all large `n`, `n`-vertex graphs with girth `g ≥ r` and at least
 `(1/4) n^{1 + 1/r}` edges. They can be taken connected.
 
-Proof: a maximality argument, elementary and without probability. For `r ≤ 3` the complete graph
-serves: its girth is at least `3`, and it has `n (n - 1) / 2 ≥ n² / 4` edges. For `r > 3` put
-`R = ⌈r⌉` and `D = ⌈n^{1/r}⌉`, and let `G₀` be a maximal graph among those of girth at least `R`
-whose degrees are at most `D`. Two vertices of degree less than `D` are at distance at most `R - 2`
-in `G₀`: otherwise the edge between them could be added, since it would create only cycles of length
-at least `R`. So the vertices of degree less than `D` lie in one ball of radius `R - 2`, which has
-at most `1 + D + ⋯ + D^{R-2} ≤ (R - 1) D^{R-2}` vertices. This is of the order of `n^{(R-2)/r}` with
-`(R - 2)/r < 1`, hence at most `n/2` for large `n`. The other vertices, at least `n/2` in number,
-have degree `D`, and `G₀` has at least `D n / 4 ≥ (1/4) n^{1 + 1/r}` edges. Finally `G₀` is extended
-to a maximal graph of girth at least `R`, which is connected, because an edge added between two
-components lies on no cycle. -/
+Proof (not necessarily the source's): a maximality argument, elementary and without probability. For
+`r ≤ 3` the complete graph serves: its girth is at least `3`, and it has `n (n - 1) / 2 ≥ n² / 4`
+edges. For `r > 3` put `R = ⌈r⌉` and `D = ⌈n^{1/r}⌉`, and let `G₀` be a maximal graph among those of
+girth at least `R` whose degrees are at most `D`. Two vertices of degree less than `D` are at
+distance at most `R - 2` in `G₀`: otherwise the edge between them could be added, since it would
+create only cycles of length at least `R`. So the vertices of degree less than `D` lie in one ball
+of radius `R - 2`, which has at most `1 + D + ⋯ + D^{R-2} ≤ (R - 1) D^{R-2}` vertices. This is of
+the order of `n^{(R-2)/r}` with `(R - 2)/r < 1`, hence at most `n/2` for large `n`. The other
+vertices, at least `n/2` in number, have degree `D`, and `G₀` has at least `D n / 4 ≥ (1/4) n^{1 +
+1/r}` edges. Finally `G₀` is extended to a maximal graph of girth at least `R`, which is connected,
+because an edge added between two components lies on no cycle. -/
 theorem exists_girth_ge {r : ℝ} (hr : 1 ≤ r) :
     ∃ N : ℕ, ∀ n ≥ N, ∃ G : SimpleGraph (Fin n), G.Connected ∧ (⌈r⌉₊ : ℕ∞) ≤ G.egirth ∧
       1 / 4 * (n : ℝ) ^ (1 + 1 / r) ≤ G.edgeSet.ncard := by

@@ -15,10 +15,11 @@ variable {V : Type*}
 
 /-- Golumbic (*Algorithmic Graph Theory and Perfect Graphs*, 1980): split graphs are chordal.
 
-Proof: let the vertices be partitioned into a clique `X` and an independent set `Y`. In the graph
-induced by a nonempty finite set `W` of vertices, the neighbors of a vertex of `Y` are in the clique
-`X`, and if `W` has no vertex in `Y` then `W ⊆ X` is itself a clique. So `W` contains a vertex whose
-neighbors in `W` induce a clique, which is a characterization of the chordal graphs. -/
+Proof (not necessarily the source's): let the vertices be partitioned into a clique `X` and an
+independent set `Y`. In the graph induced by a nonempty finite set `W` of vertices, the neighbors of
+a vertex of `Y` are in the clique `X`, and if `W` has no vertex in `Y` then `W ⊆ X` is itself a
+clique. So `W` contains a vertex whose neighbors in `W` induce a clique, which is a characterization
+of the chordal graphs. -/
 theorem isChordal_of_isSplit {G : SimpleGraph V} (hG : IsSplit G) : IsChordal G := by
   obtain ⟨X, Y, hXY, hX, hY⟩ := hG
   have hor : ∀ v, v ∈ X ∨ v ∈ Y := fun v => hXY.sup_eq_top.ge (Set.mem_univ v)
@@ -63,9 +64,9 @@ private theorem ncard_nonempty_maxCliquesIn_le {G : SimpleGraph V} (hG : IsChord
 /-- **The number of maximal cliques** (`ext:max-cliques`), Golumbic (1980). A chordal graph with
 `n ≥ 1` vertices has at most `n` maximal cliques.
 
-Proof: remove a simplicial vertex `v`, which exists by Dirac's theorem. Every maximal clique of `G`
-other than the closed neighborhood of `v` is a maximal clique of `G - v`, and the bound follows by
-induction. -/
+Proof (not necessarily the source's): remove a simplicial vertex `v`, which exists by Dirac's
+theorem. Every maximal clique of `G` other than the closed neighborhood of `v` is a maximal clique
+of `G - v`, and the bound follows by induction. -/
 theorem card_maxClique_le [Finite V] [Nonempty V] {G : SimpleGraph V} (hG : IsChordal G) :
     Nat.card (MaxClique G) ≤ Nat.card V := by
   have h := ncard_nonempty_maxCliquesIn_le hG Set.finite_univ

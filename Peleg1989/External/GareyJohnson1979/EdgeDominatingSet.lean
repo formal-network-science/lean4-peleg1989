@@ -536,10 +536,10 @@ end EdgeDominatingSet
 /-- **Edge Dominating Set** (`ext:gt2`) for bipartite graphs is NP-complete, a result that the paper
 cites from Garey and Johnson (1979), as problem (GT2).
 
-Proof: a reduction from the satisfiability of formulas in conjunctive normal form
-(`EdgeDominatingSet.ofCNF`), with one center for each variable and for each literal of each clause;
-an edge dominating set within the bound has exactly one edge at each center, and this choice of the
-edges at the centers of the variables is an assignment. -/
+Proof (not necessarily the source's): a reduction from the satisfiability of formulas in conjunctive
+normal form (`EdgeDominatingSet.ofCNF`), with one center for each variable and for each literal of
+each clause; an edge dominating set within the bound has exactly one edge at each center, and this
+choice of the edges at the centers of the variables is an assignment. -/
 theorem edgeDominatingSet_npComplete : NPComplete encBipartite EdgeDominatingSet :=
   (npComplete_iff _ _).2 ⟨EdgeDominatingSet.mem_NP, EdgeDominatingSet.npHard⟩
 

@@ -16,10 +16,10 @@ open Peleg1989 SimpleGraph
 in bijection with the maximal cliques `bag i` of the graph induced by `W`, such that the nodes whose
 cliques contain a given vertex of `W` induce a subtree.
 
-Proof: induction on the size of `W`. Let `v ∈ W` be a vertex whose neighbors in `W` form a clique
-`N` (Dirac's theorem), and `K` a maximal clique of `W \ {v}` that contains `N`. If `N = K`, the
-clique `N ∪ {v}` takes the place of `K` in the tree of `W \ {v}`. Otherwise the tree gets a new
-leaf, the clique `N ∪ {v}`, attached to `K`. -/
+Proof (not necessarily the source's): induction on the size of `W`. Let `v ∈ W` be a vertex whose
+neighbors in `W` form a clique `N` (Dirac's theorem), and `K` a maximal clique of `W \ {v}` that
+contains `N`. If `N = K`, the clique `N ∪ {v}` takes the place of `K` in the tree of `W \ {v}`.
+Otherwise the tree gets a new leaf, the clique `N ∪ {v}`, attached to `K`. -/
 private theorem exists_isTree_maxCliquesIn {V : Type*} {G : SimpleGraph V} (hG : IsChordal G)
     {W : Set V} (hW : W.Finite) :
     ∃ (ι : Type) (T : SimpleGraph ι) (bag : ι → Set V), T.IsTree ∧ Function.Injective bag ∧
@@ -125,13 +125,13 @@ private theorem exists_isTree_maxCliquesIn {V : Type*} {G : SimpleGraph V} (hG :
 graph if and only if there exists an unrooted, undirected tree `T` over the vertex set `𝒦(G)` such
 that for any vertex `v ∈ V` the set of maximal cliques containing `v` induces a subtree of `T`.
 
-Proof: a clique tree of a chordal graph is built by adding the vertices one by one, each of them
-simplicial when it is added (`exists_isTree_maxCliquesIn`). Conversely, let `T` be a clique tree
-with a root, and `W` a nonempty finite set of vertices. Take `v ∈ W` such that the top `K` of the
-subtree of `v` is as far from the root as possible. The subtree of every neighbor of `v` in `W`
-meets the subtree of `v` and its top is not farther from the root, so it contains `K`. The neighbors
-of `v` in `W` are thus in the clique `K`, and the existence of such a vertex `v` in every `W`
-characterizes the chordal graphs. -/
+Proof (not necessarily the source's): a clique tree of a chordal graph is built by adding the
+vertices one by one, each of them simplicial when it is added (`exists_isTree_maxCliquesIn`).
+Conversely, let `T` be a clique tree with a root, and `W` a nonempty finite set of vertices. Take `v
+∈ W` such that the top `K` of the subtree of `v` is as far from the root as possible. The subtree of
+every neighbor of `v` in `W` meets the subtree of `v` and its top is not farther from the root, so
+it contains `K`. The neighbors of `v` in `W` are thus in the clique `K`, and the existence of such a
+vertex `v` in every `W` characterizes the chordal graphs. -/
 theorem isChordal_iff_exists_isCliqueTree {V : Type*} [Finite V] (G : SimpleGraph V) :
     IsChordal G ↔ ∃ T, IsCliqueTree G T := by
   constructor
@@ -168,8 +168,8 @@ theorem isChordal_iff_exists_isCliqueTree {V : Type*} [Finite V] (G : SimpleGrap
 /-- Buneman (1974) and Gavril (1974), cited as Theorem 3.8, second part: the subtrees corresponding
 to distinct vertices `v, w ∈ V` intersect if and only if `v` and `w` are adjacent.
 
-Proof: two distinct vertices of a clique are adjacent, and the clique `{v, w}` of two adjacent
-vertices is contained in a maximal clique. -/
+Proof (not necessarily the source's): two distinct vertices of a clique are adjacent, and the clique
+`{v, w}` of two adjacent vertices is contained in a maximal clique. -/
 theorem exists_mem_maxClique_iff {V : Type*} [Finite V] (G : SimpleGraph V) {v w : V}
     (hvw : v ≠ w) : (∃ K : MaxClique G, v ∈ K.1 ∧ w ∈ K.1) ↔ G.Adj v w := by
   refine ⟨?_, exists_maxClique_mem_mem⟩
