@@ -43,6 +43,14 @@ theorem mem_spannerProblem_iff {n : ℕ} (G : SimpleGraph (Fin n)) {E : List (�
       1 ≤ t ∧ 1 ≤ m ∧ ∃ G', IsSpanner G G' t ∧ G'.edgeSet.ncard ≤ m :=
   Peleg1989.mem_spannerProblem_iff G hE t m
 
+/-- The spanner problem on a directed graph `D` with the vertices `0, …, n - 1` and without loops,
+given by any list `E` of its arcs. -/
+theorem mem_directedSpannerProblem_iff {n : ℕ} (D : Digraph (Fin n)) {E : List (ℕ × ℕ)}
+    (hE : ∀ i j : Fin n, D.Adj i j ↔ i ≠ j ∧ (i.val, j.val) ∈ E) (t m : ℕ) :
+    ((List.range n, E), t, m) ∈ DirectedSpannerProblem ↔
+      1 ≤ t ∧ 1 ≤ m ∧ ∃ D', IsDirectedSpanner D D' t ∧ (arcs D').ncard ≤ m :=
+  Peleg1989.mem_directedSpannerProblem_iff D hE t m
+
 /-! ### General graphs -/
 
 /-- **Theorem 2.2** (`thm:2.2`). The problem of determining, for a given graph `G = (V, E)` and two
@@ -50,8 +58,8 @@ integers `t, m ≥ 1`, whether `G` has a `t`-spanner with `m` or fewer edges, is
 theorem theorem2_2 : NPComplete encInstance SpannerProblem :=
   Peleg1989.theorem2_2
 
-/-- **Theorem 2.2** (`thm:2.2.two`), the case that its proof reduces to: the problem is NP-complete even
-for fixed `t = 2`, and for connected graphs. -/
+/-- **Theorem 2.2** (`thm:2.2.two`), the case that its proof reduces to: the problem is NP-complete
+even for fixed `t = 2`, and for connected graphs. -/
 theorem theorem2_2_two :
     NPComplete encInstance {x ∈ SpannerProblem | x.2.1 = 2 ∧ (graph x.1).Connected} :=
   Peleg1989.theorem2_2_two

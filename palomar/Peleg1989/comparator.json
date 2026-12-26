@@ -5,6 +5,7 @@
     "Peleg1989Challenge.isSpanner_iff_of_connected",
     "Peleg1989Challenge.lemma2_1",
     "Peleg1989Challenge.mem_spannerProblem_iff",
+    "Peleg1989Challenge.mem_directedSpannerProblem_iff",
     "Peleg1989Challenge.theorem2_2",
     "Peleg1989Challenge.theorem2_2_two",
     "Peleg1989Challenge.theorem2_4",

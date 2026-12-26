@@ -31,8 +31,9 @@ with `sorry` proofs.
   defines spanners of connected graphs. In a disconnected graph, `IsSpanner` compares the distances of
   the vertices that a path joins. The upper bounds hold for all graphs, and the graphs of the lower
   bounds are connected.
-* `isSpanner_iff_of_connected`, `lemma2_1` and `mem_spannerProblem_iff` tie the definitions to the
-  definition of the paper, to its Lemma 2.1, and to graphs on the vertices `0, …, n - 1`.
+* `isSpanner_iff_of_connected`, `lemma2_1`, `mem_spannerProblem_iff` and
+  `mem_directedSpannerProblem_iff` tie the definitions to the definition of the paper, to its Lemma
+  2.1, and to graphs on the vertices `0, …, n - 1`.
 * `theorem2_2`, `theorem2_2_two` and `directed_npComplete`: deciding whether a graph has a
   `t`-spanner with at most `m` edges is NP-complete. Polynomial time is that of CSLib's multi-tape
   Turing machines, and instances are lists of numbers in binary.
@@ -220,6 +221,14 @@ theorem mem_spannerProblem_iff {n : ℕ} (G : SimpleGraph (Fin n)) {E : List (�
       1 ≤ t ∧ 1 ≤ m ∧ ∃ G', IsSpanner G G' t ∧ G'.edgeSet.ncard ≤ m := by
   sorry
 
+/-- The spanner problem on a directed graph `D` with the vertices `0, …, n - 1` and without loops,
+given by any list `E` of its arcs. -/
+theorem mem_directedSpannerProblem_iff {n : ℕ} (D : Digraph (Fin n)) {E : List (ℕ × ℕ)}
+    (hE : ∀ i j : Fin n, D.Adj i j ↔ i ≠ j ∧ (i.val, j.val) ∈ E) (t m : ℕ) :
+    ((List.range n, E), t, m) ∈ DirectedSpannerProblem ↔
+      1 ≤ t ∧ 1 ≤ m ∧ ∃ D', IsDirectedSpanner D D' t ∧ (arcs D').ncard ≤ m := by
+  sorry
+
 /-! ### General graphs -/
 
 /-- **Theorem 2.2** (`thm:2.2`). The problem of determining, for a given graph `G = (V, E)` and two
@@ -227,8 +236,8 @@ integers `t, m ≥ 1`, whether `G` has a `t`-spanner with `m` or fewer edges, is
 theorem theorem2_2 : NPComplete encInstance SpannerProblem := by
   sorry
 
-/-- **Theorem 2.2** (`thm:2.2.two`), the case that its proof reduces to: the problem is NP-complete even
-for fixed `t = 2`, and for connected graphs. -/
+/-- **Theorem 2.2** (`thm:2.2.two`), the case that its proof reduces to: the problem is NP-complete
+even for fixed `t = 2`, and for connected graphs. -/
 theorem theorem2_2_two :
     NPComplete encInstance {x ∈ SpannerProblem | x.2.1 = 2 ∧ (graph x.1).Connected} := by
   sorry
