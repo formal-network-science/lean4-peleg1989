@@ -46,8 +46,9 @@ with `sorry` proofs.
   infinitely many `n`-vertex graphs" is proved for every large `n`. The number `r` of Theorem 2.9
   and that of Corollary 2.6 are real numbers.
 * Lemma 4.1 is stated for `n ≥ 2`: the only directed graph with one vertex and no loop has no edge.
-  Its bound `O(n / t²)` on the edge-connectivity is `n / t² + 1`, since the edge-connectivity of a
-  strongly connected graph is at least `1` also when `n < t²`. -/
+  `lemma4_1` gives graphs whose edge-connectivity is between `n / (2 t²)` and `n / t² + 1`, so that
+  they are strongly connected, and `lemma4_1_printed` gives graphs with the printed bound
+  `O(n / t²)`, which a strongly connected graph cannot meet for all `n < t²`. -/
 
 @[expose] public section
 
@@ -362,6 +363,16 @@ theorem lemma4_1 {t n : ℕ} (ht : 1 ≤ t) (htn : t ≤ n) (hn : 2 ≤ n) :
         (n : ℝ) / (2 * t ^ 2) ≤ edgeConnectivity D ∧
           (edgeConnectivity D : ℝ) ≤ n / t ^ 2 + 1 ∧
             ∀ D', IsDirectedSpanner D D' t ↔ D' = D := by
+  sorry
+
+/-- **Lemma 4.1** (`lem:4.1`), with the printed bound `O(n / t²)` on the edge-connectivity, here
+`2 n / t²`. For `n < t² / 2` this bound is less than 1, and leaves only graphs that are not strongly
+connected. -/
+theorem lemma4_1_printed {t n : ℕ} (ht : 1 ≤ t) (htn : t ≤ n) (hn : 2 ≤ n) :
+    ∃ D : Digraph (Fin n), (∀ u, ¬ D.Adj u u) ∧
+      (n : ℝ) ^ 2 / (2 * t ^ 2) ≤ (arcs D).ncard ∧
+        (edgeConnectivity D : ℝ) ≤ 2 * (n / t ^ 2) ∧
+          ∀ D', IsDirectedSpanner D D' t ↔ D' = D := by
   sorry
 
 /-- **Theorem 4.2** (`thm:4.2`). For every `t ≥ 1` there are infinitely many `n`-vertex directed

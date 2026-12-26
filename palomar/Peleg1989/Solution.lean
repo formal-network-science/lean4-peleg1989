@@ -188,6 +188,16 @@ theorem lemma4_1 {t n : ℕ} (ht : 1 ≤ t) (htn : t ≤ n) (hn : 2 ≤ n) :
             ∀ D', IsDirectedSpanner D D' t ↔ D' = D :=
   Peleg1989.lemma4_1 ht htn hn
 
+/-- **Lemma 4.1** (`lem:4.1`), with the printed bound `O(n / t²)` on the edge-connectivity, here
+`2 n / t²`. For `n < t² / 2` this bound is less than 1, and leaves only graphs that are not strongly
+connected. -/
+theorem lemma4_1_printed {t n : ℕ} (ht : 1 ≤ t) (htn : t ≤ n) (hn : 2 ≤ n) :
+    ∃ D : Digraph (Fin n), (∀ u, ¬ D.Adj u u) ∧
+      (n : ℝ) ^ 2 / (2 * t ^ 2) ≤ (arcs D).ncard ∧
+        (edgeConnectivity D : ℝ) ≤ 2 * (n / t ^ 2) ∧
+          ∀ D', IsDirectedSpanner D D' t ↔ D' = D :=
+  Peleg1989.lemma4_1_printed ht htn hn
+
 /-- **Theorem 4.2** (`thm:4.2`). For every `t ≥ 1` there are infinitely many `n`-vertex directed
 graphs for which every `t`-spanner requires `Ω(n² / t²)` edges: one for every `n ≥ max(t, 2)`, with
 the constant `1/2`. The graphs are strongly connected. -/

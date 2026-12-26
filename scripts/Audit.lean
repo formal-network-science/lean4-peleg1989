@@ -821,6 +821,7 @@ meta def paperResults : List (String × Name) :=
    ("text:4-unique", ``Peleg1989.eq_of_uniquePaths),
    ("text:4-bipartite", ``Peleg1989.bipartiteDigraph_spec),
    ("lem:4.1", ``Peleg1989.lemma4_1),
+   ("lem:4.1, other form", ``Peleg1989.lemma4_1_printed),
    ("thm:4.2", ``Peleg1989.theorem4_2),
    ("fig:10", ``Peleg1989.figure10)]
 
@@ -848,6 +849,7 @@ meta def solutionResults : List Name :=
    ``Peleg1989Challenge.theorem3_18_polyTime,
    ``Peleg1989Challenge.directed_npComplete,
    ``Peleg1989Challenge.lemma4_1,
+   ``Peleg1989Challenge.lemma4_1_printed,
    ``Peleg1989Challenge.theorem4_2]
 
 /-- Lean's standard axioms. -/

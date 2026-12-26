@@ -328,6 +328,53 @@ theorem lemma4_1 {t n : ℕ} (ht : 1 ≤ t) (htn : t ≤ n) (hn : 2 ≤ n) :
   obtain ⟨hspanner, harcs, hlow, hup⟩ := ringDigraph_spec ht htn hn
   exact ⟨ringDigraph n t, fun u hu => hu.1 rfl, harcs, hlow, hup, hspanner⟩
 
+/-- **Lemma 4.1** (`lem:4.1`), with the printed bound `O(n / t²)` on the edge-connectivity, here
+`2 n / t²`. For `n ≥ t²` it follows from `lemma4_1`. For `n < t² / 2` the bound is less than 1, and
+leaves only graphs that are not strongly connected. For `n < t²` the graph is that of the arcs from
+one vertex to all the others. -/
+theorem lemma4_1_printed {t n : ℕ} (ht : 1 ≤ t) (htn : t ≤ n) (hn : 2 ≤ n) :
+    ∃ D : Digraph (Fin n), (∀ u, ¬ D.Adj u u) ∧
+      (n : ℝ) ^ 2 / (2 * t ^ 2) ≤ (arcs D).ncard ∧
+        (edgeConnectivity D : ℝ) ≤ 2 * (n / t ^ 2) ∧
+          ∀ D', IsDirectedSpanner D D' t ↔ D' = D := by
+  have ht0 : (0 : ℝ) < (t : ℝ) ^ 2 := by positivity
+  rcases le_or_gt (t ^ 2) n with h | h
+  · obtain ⟨D, hloop, harcs, -, hup, hspanner⟩ := lemma4_1 ht htn hn
+    have h1 : (1 : ℝ) ≤ n / t ^ 2 := (one_le_div ht0).2 (by exact_mod_cast h)
+    exact ⟨D, hloop, harcs, by linarith, hspanner⟩
+  have : NeZero n := ⟨by omega⟩
+  let D : Digraph (Fin n) := ⟨fun u v => u = 0 ∧ v ≠ 0⟩
+  have hnt : (Fin.mk 1 (by omega) : Fin n) ≠ 0 := by simp [Fin.ext_iff]
+  refine ⟨D, fun u hu => hu.2 hu.1, ?_, ?_, fun D' => ⟨fun h' => ?_, ?_⟩⟩
+  · -- There are `n - 1` arcs, and `n² / (2 t²) < n / 2`.
+    have harcs : arcs D = (fun v => ((0 : Fin n), v)) '' {0}ᶜ := by
+      ext ⟨u, v⟩
+      simp [arcs, D, eq_comm, and_comm]
+    rw [harcs, Set.ncard_image_of_injective _ (Prod.mk_right_injective _), Set.ncard_compl,
+      Set.ncard_singleton, Nat.card_fin, Nat.cast_sub (by omega), Nat.cast_one,
+      div_le_iff₀ (by positivity)]
+    have h1 : (n : ℝ) ≤ t ^ 2 := by exact_mod_cast h.le
+    have h2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
+    nlinarith
+  · -- No arc leaves the set of the other vertices.
+    have h0 := edgeConnectivity_le_ncard_arcCut D (A := {0}ᶜ) ⟨_, hnt⟩ (by simp)
+    have : arcCut D {0}ᶜ = ∅ := by
+      ext ⟨u, v⟩
+      simp +contextual [arcCut, D]
+    rw [this, Set.ncard_empty, Nat.le_zero] at h0
+    rw [h0, Nat.cast_zero]
+    positivity
+  · -- The arc `0 → v` is the only directed path from `0` to `v`.
+    refine le_antisymm h'.1 fun u v huv => ?_
+    obtain ⟨k, hk⟩ := (h'.2 u v ⟨1, hasWalk_one.2 huv⟩).1
+    match k, hk with
+    | 0, hk => exact absurd (hk.symm.trans huv.1) huv.2
+    | 1, hk => exact hasWalk_one.1 hk
+    | k + 2, ⟨w, hw, x, hx, _⟩ => exact absurd (h'.1 hx).1 (h'.1 hw).2
+  · rintro rfl
+    exact (isDirectedSpanner_iff_walk le_rfl t.cast_nonneg).2 fun u v huv =>
+      ⟨1, hasWalk_one.2 huv, by exact_mod_cast ht⟩
+
 /-- A directed graph with positive edge-connectivity is strongly connected. -/
 theorem reaches_of_edgeConnectivity_pos {V : Type*} {D : Digraph V} (h : 0 < edgeConnectivity D)
     (u v : V) : Reaches D u v := by
