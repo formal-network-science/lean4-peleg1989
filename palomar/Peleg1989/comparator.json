@@ -1,0 +1,34 @@
+{
+  "challenge_module": "Peleg1989.Challenge",
+  "solution_module": "Peleg1989.Solution",
+  "theorem_names": [
+    "Peleg1989Challenge.isSpanner_iff_of_connected",
+    "Peleg1989Challenge.lemma2_1",
+    "Peleg1989Challenge.mem_spannerProblem_iff",
+    "Peleg1989Challenge.theorem2_2",
+    "Peleg1989Challenge.theorem2_2_two",
+    "Peleg1989Challenge.theorem2_4",
+    "Peleg1989Challenge.theorem2_4_polyTime",
+    "Peleg1989Challenge.corollary2_5",
+    "Peleg1989Challenge.corollary2_5_polyTime",
+    "Peleg1989Challenge.corollary2_6",
+    "Peleg1989Challenge.corollary2_6_polyTime",
+    "Peleg1989Challenge.theorem2_9",
+    "Peleg1989Challenge.lemma2_10",
+    "Peleg1989Challenge.theorem3_2",
+    "Peleg1989Challenge.lemma3_3",
+    "Peleg1989Challenge.theorem3_7",
+    "Peleg1989Challenge.theorem3_18",
+    "Peleg1989Challenge.theorem3_18_polyTime",
+    "Peleg1989Challenge.directed_npComplete",
+    "Peleg1989Challenge.lemma4_1",
+    "Peleg1989Challenge.theorem4_2"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
