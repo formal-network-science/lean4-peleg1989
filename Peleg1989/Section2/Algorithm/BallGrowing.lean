@@ -1,6 +1,6 @@
 module
 
-public import Peleg1989.Defs
+public import Peleg1989.Basic.Adjacency
 
 /-! # Ball growing on lists
 
@@ -25,10 +25,6 @@ edge between each two neighboring clusters.
 @[expose] public section
 
 namespace Peleg1989.BallGrowing
-
-/-- Two distinct vertices are adjacent when the list `E` has their pair, in either order. -/
-def adj (E : List (ℕ × ℕ)) (u v : ℕ) : Bool :=
-  decide (u ≠ v) && (decide ((u, v) ∈ E) || decide ((v, u) ∈ E))
 
 /-- The vertices of a ball: the first components of its pairs `(v, p)` of a vertex and its
 parent. -/

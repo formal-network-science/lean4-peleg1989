@@ -414,6 +414,7 @@ import all CslibFrontier.Foundations.Analysis.InnerProductSpace.MetricProjection
 import all CslibFrontier.Foundations.Analysis.Kakutani
 import all CslibFrontier.Foundations.Combinatorics.FiniteCover.Basic
 import all CslibFrontier.Foundations.Combinatorics.MajorityVote
+import all CslibFrontier.Foundations.Combinatorics.SimpleGraph.Chordal
 import all CslibFrontier.Foundations.Combinatorics.SimpleGraph.Connectivity.Connected
 import all CslibFrontier.Foundations.Combinatorics.Sperner.Kuhn
 import all CslibFrontier.Foundations.Control.Monad.IsMonadHom.StateT
@@ -644,9 +645,11 @@ import all Cslib.Logics.Propositional.Defs
 import all Cslib.Probability.PMF
 import all Cslib.Tactic.GrindAttrs
 import all Cslib.Tactic.Membership
+import all Peleg1989.Basic.Adjacency
 import all Peleg1989.Basic.Chordal.CliqueTree
 import all Peleg1989.Basic.Chordal.Cycle
 import all Peleg1989.Basic.Chordal.Defs
+import all Peleg1989.Basic.Chordal.Frontier
 import all Peleg1989.Basic.Chordal.MaxClique
 import all Peleg1989.Basic.Chordal.Simplicial
 import all Peleg1989.Basic.Chordal.Tree

@@ -57,18 +57,18 @@ end IsListTree
 
 /-- The graph on the vertices `W` with the edges `E` has the list `L` as its clique tree. -/
 abbrev IsCliqueTreeList (E : List (ℕ × ℕ)) (W : List ℕ) (L : List Node) : Prop :=
-  IsListTree (fun u v => adjB E u v = true) {u | u ∈ W} L
+  IsListTree (fun u v => adj E u v = true) {u | u ∈ W} L
 
 /-- The cliques of the nodes are maximal. -/
 theorem IsListTree.maximal_clique (h : IsCliqueTreeList E W L) (hW : W ≠ []) {i : ℕ}
     (hi : i < L.length) :
     Maximal (graph (W, E)).IsClique {v : {v // v ∈ W} | v.1 ∈ clique L i} := by
-  refine ⟨fun u hu v hv huv => graph_adj_iff_adjB.2
+  refine ⟨fun u hu v hv huv => graph_adj_iff_adj.2
     (h.isClique i u.1 hu v.1 hv fun h' => huv (Subtype.ext h')), fun Q hQ hle v hv => ?_⟩
   obtain ⟨k, hk, hQk⟩ := h.cover (Subtype.val '' Q) (by rintro _ ⟨u, -, rfl⟩; exact u.2)
     (by
       rintro _ ⟨u, hu, rfl⟩ _ ⟨v, hv, rfl⟩ huv
-      exact graph_adj_iff_adjB.1 (hQ hu hv fun h' => huv (congrArg Subtype.val h')))
+      exact graph_adj_iff_adj.1 (hQ hu hv fun h' => huv (congrArg Subtype.val h')))
     (List.exists_mem_of_ne_nil W hW)
   have hik := h.antichain i hi k hk fun u hu =>
     hQk u ⟨⟨u, h.subset i u hu⟩, hle (a := ⟨u, h.subset i u hu⟩) hu, rfl⟩
@@ -107,7 +107,7 @@ theorem nodeClique_surjective (A : MaxClique (graph (W, E))) :
   obtain ⟨i, hi, hA⟩ := h.cover (Subtype.val '' A.1) (by rintro _ ⟨u, -, rfl⟩; exact u.2)
     (by
       rintro _ ⟨u, hu, rfl⟩ _ ⟨v, hv, rfl⟩ huv
-      exact graph_adj_iff_adjB.1 (A.2.1 hu hv fun h' => huv (congrArg Subtype.val h')))
+      exact graph_adj_iff_adj.1 (A.2.1 hu hv fun h' => huv (congrArg Subtype.val h')))
     (List.exists_mem_of_ne_nil W hW)
   refine ⟨i, hi, Subtype.ext (A.2.eq_of_subset (nodeClique h hW i).2.1 fun v hv => ?_).symm⟩
   exact (mem_nodeClique h hW hi).2 (hA v.1 ⟨v, hv, rfl⟩)

@@ -1,6 +1,7 @@
 module
 
 public import Peleg1989.Basic.Chordal.MaxClique
+public import Peleg1989.Basic.Chordal.Tree
 public import Peleg1989.Basic.RootedTree
 public import Peleg1989.External.Gavril1974.CliqueTree
 public import Peleg1989.Section2.Spanner
@@ -67,10 +68,11 @@ theorem lemma3_9 [Finite V] (hc : G.Connected) {T : SimpleGraph (MaxClique G)}
   obtain ⟨v₁, hv₁⟩ := K₁.nonempty
   obtain ⟨v₂, hv₂⟩ := K₂.nonempty
   -- Break the tree `T` into two trees by cutting the edge `(K₁, K₂)`.
-  let T₁ : Set (MaxClique G) := {K | (T.deleteEdges {s(K₁, K₂)}).Reachable K₁ K}
-  have hK₁ : K₁ ∈ T₁ := SimpleGraph.Reachable.refl _
-  have hK₂ : K₂ ∉ T₁ :=
+  have hb : T.IsBridge s(K₁, K₂) :=
     SimpleGraph.isAcyclic_iff_forall_adj_isBridge.1 hT.isTree.isAcyclic h
+  let T₁ : Set (MaxClique G) := T.sideOf K₁ K₂
+  have hK₁ : K₁ ∈ T₁ := SimpleGraph.self_mem_sideOf K₁ K₂
+  have hK₂ : K₂ ∉ T₁ := hb.notMem_sideOf
   -- A path from `v₁` to `v₂` contains an edge `(v₃, v₄)` between the two sides.
   obtain ⟨p⟩ := hc.preconnected v₁ v₂
   rcases exists_adj_of_walk (P := fun v => ∃ K ∈ T₁, v ∈ K.1) (Q := fun v => ∃ K ∉ T₁, v ∈ K.1)
@@ -84,8 +86,8 @@ theorem lemma3_9 [Finite V] (hc : G.Connected) {T : SimpleGraph (MaxClique G)}
   -- The edge belongs to a maximal clique `K₃`, on one of the two sides.
   obtain ⟨K₃, h₃, h₄⟩ := ((theorem3_8 G).2 v₃ v₄ hadj.ne).2 hadj
   by_cases hK₃ : K₃ ∈ T₁
-  · exact ⟨v₄, RootedTree.mem_of_cut (hT.subtree v₄).connected.preconnected h₄ hv₄ hK₃ hK₄⟩
-  · exact ⟨v₃, RootedTree.mem_of_cut (hT.subtree v₃).connected.preconnected hv₃ h₃ hK₅ hK₃⟩
+  · exact ⟨v₄, hb.mem_of_preconnected (hT.subtree v₄).connected.preconnected h₄ hv₄ hK₃ hK₄⟩
+  · exact ⟨v₃, hb.mem_of_preconnected (hT.subtree v₃).connected.preconnected hv₃ h₃ hK₅ hK₃⟩
 
 /-- A clique tree of `G`, rooted at some arbitrary maximal clique `R`. -/
 structure RootedCliqueTree (G : SimpleGraph V) where

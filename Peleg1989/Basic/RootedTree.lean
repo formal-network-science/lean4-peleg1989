@@ -129,24 +129,6 @@ theorem mem_of_between (hT : T.IsTree) {S : Set α} (hS : (T.induce S).Preconnec
   obtain ⟨x, -, rfl⟩ := hc
   exact x.2
 
-/-- Cutting the edge `(a, b)` breaks a tree into two trees. A set that induces a connected subgraph
-and has members in both contains `a` and `b`. -/
-theorem mem_of_cut {S : Set α} (hS : (T.induce S).Preconnected) (hc : c ∈ S) (hd : d ∈ S)
-    (h₁ : (T.deleteEdges {s(a, b)}).Reachable a c)
-    (h₂ : ¬ (T.deleteEdges {s(a, b)}).Reachable a d) : a ∈ S ∧ b ∈ S := by
-  classical
-  obtain ⟨p⟩ := hS ⟨c, hc⟩ ⟨d, hd⟩
-  have hp : ∀ x ∈ (p.map (Embedding.induce S).toHom).support, x ∈ S := by
-    intro x hx
-    rw [Walk.support_map, List.mem_map] at hx
-    obtain ⟨y, -, rfl⟩ := hx
-    exact y.2
-  have he : s(a, b) ∈ (p.map (Embedding.induce S).toHom).edges := by
-    by_contra he
-    exact h₂ (h₁.trans ⟨(p.map (Embedding.induce S).toHom).toDeleteEdge _ he⟩)
-  exact ⟨hp a (Walk.fst_mem_support_of_mem_edges _ he),
-    hp b (Walk.snd_mem_support_of_mem_edges _ he)⟩
-
 /-- The `i`-th vertex of a path of a tree is at distance `i` from its first vertex. -/
 theorem dist_getVert (hT : T.IsTree) {p : T.Walk a b} (hp : p.IsPath) {i : ℕ}
     (hi : i ≤ p.length) : T.dist a (p.getVert i) = i := by

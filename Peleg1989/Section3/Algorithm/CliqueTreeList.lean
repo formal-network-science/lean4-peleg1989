@@ -18,19 +18,10 @@ namespace Peleg1989.ListConstruction
 
 /-! ### The tests -/
 
-/-- `adjB` decides adjacency. -/
-theorem adjB_iff {E : List (ℕ × ℕ)} {u v : ℕ} :
-    adjB E u v = true ↔ u ≠ v ∧ ((u, v) ∈ E ∨ (v, u) ∈ E) := by
-  simp [adjB]
-
-/-- `adjB` is symmetric. -/
-theorem adjB_comm (E : List (ℕ × ℕ)) (u v : ℕ) : adjB E u v = adjB E v u := by
-  rw [Bool.eq_iff_iff, adjB_iff, adjB_iff, ne_comm, or_comm]
-
-/-- `adjB` decides adjacency in the graph with the vertices `X` and the edges `E`. -/
-theorem graph_adj_iff_adjB {X : List ℕ} {E : List (ℕ × ℕ)} {u v : {v // v ∈ X}} :
-    (graph (X, E)).Adj u v ↔ adjB E u.1 v.1 = true := by
-  rw [graph_adj, adjB_iff]
+/-- `adj` decides adjacency in the graph with the vertices `X` and the edges `E`. -/
+theorem graph_adj_iff_adj {X : List ℕ} {E : List (ℕ × ℕ)} {u v : {v // v ∈ X}} :
+    (graph (X, E)).Adj u v ↔ adj E u.1 v.1 = true := by
+  rw [graph_adj, adj_iff]
 
 /-- `subsetB` decides inclusion. -/
 theorem subsetB_iff {A B : List ℕ} : subsetB A B = true ↔ ∀ a ∈ A, a ∈ B := by
@@ -42,12 +33,12 @@ theorem meetsB_iff {A B : List ℕ} : meetsB A B = true ↔ ∃ a ∈ A, a ∈ B
 
 /-- `simplicialB` decides whether the neighbors of a vertex form a clique. -/
 theorem simplicialB_iff {E : List (ℕ × ℕ)} {S : List ℕ} {v : ℕ} :
-    simplicialB E S v = true ↔ ∀ a ∈ S, ∀ b ∈ S, adjB E v a = true → adjB E v b = true → a ≠ b →
-      adjB E a b = true := by
+    simplicialB E S v = true ↔ ∀ a ∈ S, ∀ b ∈ S, adj E v a = true → adj E v b = true → a ≠ b →
+      adj E a b = true := by
   simp only [simplicialB, List.all_eq_true, Bool.or_eq_true, Bool.not_eq_true',
     Bool.and_eq_false_iff, decide_eq_true_eq]
   refine forall₂_congr fun a _ => forall₂_congr fun b _ => ?_
-  cases adjB E v a <;> cases adjB E v b <;> simp [or_iff_not_imp_left]
+  cases adj E v a <;> cases adj E v b <;> simp [or_iff_not_imp_left]
 
 /-! ### The invariant -/
 
@@ -312,7 +303,7 @@ theorem isChordal_graph_of_subset {X Y : List ℕ} {E : List (ℕ × ℕ)} (h : 
   refine e.trans ⟨⟨fun v => ⟨v.1, h v.1 v.2⟩, fun u v huv => ?_⟩, ?_⟩
   · exact Subtype.ext (congrArg (fun w : {v // v ∈ X} => w.1) huv)
   · intro u v
-    exact graph_adj_iff_adjB.trans (graph_adj_iff_adjB (X := Y) (u := u) (v := v)).symm
+    exact graph_adj_iff_adj.trans (graph_adj_iff_adj (X := Y) (u := u) (v := v)).symm
 
 /-- **Dirac's theorem** for the graph on the remaining vertices: the search succeeds. -/
 theorem exists_simplicialB {S : List ℕ} {E : List (ℕ × ℕ)} (hS : S ≠ [])
@@ -321,15 +312,15 @@ theorem exists_simplicialB {S : List ℕ} {E : List (ℕ × ℕ)} (hS : S ≠ []
   have : Nonempty {v // v ∈ (S, E).1} := ⟨⟨w, hw⟩⟩
   obtain ⟨v, hv⟩ := exists_isSimplicial hG
   refine ⟨v.1, v.2, simplicialB_iff.2 fun a ha b hb hva hvb hab => ?_⟩
-  exact graph_adj_iff_adjB.1 (hv (graph_adj_iff_adjB.2 hva : (graph (S, E)).Adj v ⟨a, ha⟩)
-    (graph_adj_iff_adjB.2 hvb : (graph (S, E)).Adj v ⟨b, hb⟩) fun h => hab (congrArg Subtype.val h))
+  exact graph_adj_iff_adj.1 (hv (graph_adj_iff_adj.2 hva : (graph (S, E)).Adj v ⟨a, ha⟩)
+    (graph_adj_iff_adj.2 hvb : (graph (S, E)).Adj v ⟨b, hb⟩) fun h => hab (congrArg Subtype.val h))
 
 /-- Adding the vertices of `o`, in this order, leads from any clique tree of the graph on the
 vertices `S` to a clique tree of the graph on the vertices `W`. -/
 def Completes (E : List (ℕ × ℕ)) (W S o : List ℕ) : Prop :=
   ∀ (S' : List ℕ) (L : List Node), (∀ u, u ∈ S' ↔ u ∈ S) →
-    IsListTree (fun u v => adjB E u v = true) {u | u ∈ S'} L →
-      IsListTree (fun u v => adjB E u v = true) {u | u ∈ W} (o.foldl (treeStep E) (S', L)).2
+    IsListTree (fun u v => adj E u v = true) {u | u ∈ S'} L →
+      IsListTree (fun u v => adj E u v = true) {u | u ∈ W} (o.foldl (treeStep E) (S', L)).2
 
 /-- A step of the elimination keeps the property, and removes a vertex as long as there is one. -/
 theorem Completes.eliminationStep {E : List (ℕ × ℕ)} {W : List ℕ} {st : List ℕ × List ℕ}
@@ -350,7 +341,7 @@ theorem Completes.eliminationStep {E : List (ℕ × ℕ)} {W : List ℕ} {st : L
     have hsimp := simplicialB_iff.1 (List.find?_some h')
     refine ⟨fun S' L hS' hL => ?_, fun u hu => (List.mem_filter.1 hu).1, ?_⟩
     · have hS'' (u : ℕ) : u ∈ S' ↔ u ∈ st.1 ∧ u ≠ v := by simpa using hS' u
-      refine h (v :: S') (insertVertex (S'.filter (adjB E v)) v L) (fun u => ?_) ?_
+      refine h (v :: S') (insertVertex (S'.filter (adj E v)) v L) (fun u => ?_) ?_
       · rw [List.mem_cons, hS'']
         by_cases huv : u = v
         · simp [huv, hv]
@@ -359,7 +350,7 @@ theorem Completes.eliminationStep {E : List (ℕ × ℕ)} {W : List ℕ} {st : L
           ext u
           simp
         rw [hset]
-        refine hL.insertVertex (fun a b hab => by rwa [adjB_comm])
+        refine hL.insertVertex (fun a b hab => by rwa [adj_comm])
           (fun hvS => ((hS'' v).1 hvS).2 rfl) (fun u => by simp) fun a ha b hb hab => ?_
         obtain ⟨ha, hva⟩ := List.mem_filter.1 ha
         obtain ⟨hb, hvb⟩ := List.mem_filter.1 hb
@@ -371,7 +362,7 @@ theorem Completes.eliminationStep {E : List (ℕ × ℕ)} {W : List ℕ} {st : L
 /-- **Theorem 3.8**, the construction: the list built by the algorithm is a clique tree of a chordal
 graph. -/
 theorem isListTree_cliqueTree {W : List ℕ} {E : List (ℕ × ℕ)} (hG : IsChordal (graph (W, E))) :
-    IsListTree (fun u v => adjB E u v = true) {u | u ∈ W} (cliqueTree E W) := by
+    IsListTree (fun u v => adj E u v = true) {u | u ∈ W} (cliqueTree E W) := by
   have key (k : ℕ) : Completes E W ((ListConstruction.eliminationStep E)^[k] (W, [])).1
       ((ListConstruction.eliminationStep E)^[k] (W, [])).2 ∧
       (∀ u ∈ ((ListConstruction.eliminationStep E)^[k] (W, [])).1, u ∈ W) ∧

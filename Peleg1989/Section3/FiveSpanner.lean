@@ -267,6 +267,44 @@ theorem isSupplier_of_isSupplier_ne [Finite V] (hc : G.Connected) {u : V}
   exact hmin hm (Nat.lt_succ_self m)
 
 omit [LinearOrder V] in
+/-- If `K₁` is an ancestor of `K₂` with `p(K₁) = p(K₂)`, the two have the same supplier: by Lemma
+3.11, no maximal clique from `K₁` down to `K₂` has a smaller `p`. -/
+theorem IsSupplier.of_pathLength_eq [Finite V] (hc : G.Connected) {K₁ K₂ S : MaxClique G}
+    (h : T.IsAncestor K₁ K₂) (hK : K₁ ≠ T.root) (hp : T.pathLength K₁ = T.pathLength K₂)
+    (hS : T.IsSupplier K₁ S) : T.IsSupplier K₂ S := by
+  obtain ⟨h₁, h₂, h₃⟩ := hS.2 hK
+  refine ⟨fun h' => absurd (h' ▸ h).eq_root hK, fun _ => ⟨h₁.trans h, hp ▸ h₂, fun K' hK' hlt => ?_⟩⟩
+  rcases le_total (T.depth K') (T.depth K₁) with hd | hd
+  · exact h₃ K' (hK'.chain h hd) (hp ▸ hlt)
+  · have := T.lemma3_11 hc (h.chain hK' hd)
+    omega
+
+omit [LinearOrder V] in
+/-- A shorter proof of `isSupplier_of_isSupplier_ne`, which is not the paper's and which no other
+proof uses. It needs Lemma 3.11 only, without the path `J_1, …, J_r` and Corollary 3.13. Since `u`
+belongs to `K_u` and `K_w`, `p(K_u) ≤ p(K_w) ≤ p(K_u) + 1`. The suppliers differ, so that
+`p(K_w) = p(K_u) + 1`. The supplier of `K_w` is then `K_u` or a descendant of `K_u` with the same `p`,
+and its supplier is that of `K_u`. -/
+theorem isSupplier_of_isSupplier_ne' [Finite V] (hc : G.Connected) {u : V}
+    {Kᵤ K_w Sᵤ S_w : MaxClique G} (h : T.IsAncestor Kᵤ K_w) (hu : u ∈ Kᵤ.1) (hu' : u ∈ K_w.1)
+    (hSᵤ : T.IsSupplier Kᵤ Sᵤ) (hS_w : T.IsSupplier K_w S_w) (hne : Sᵤ ≠ S_w) :
+    T.IsSupplier S_w Sᵤ := by
+  have hK : Kᵤ ≠ T.root := by
+    rintro rfl
+    exact hne ((hSᵤ.1 rfl).trans (hS_w.eq_root_of_mem hc hu hu').symm)
+  have hKK : Kᵤ ≠ K_w := by
+    rintro rfl
+    exact hne (hSᵤ.unique hS_w)
+  have h₁ : T.pathLength K_w ≤ T.pathLength Kᵤ + 1 := T.pathLength_le_succ hc ⟨⟨h, hKK⟩, hu, hu'⟩
+  have h₂ : T.pathLength Kᵤ ≤ T.pathLength K_w := T.lemma3_11 hc h
+  have h₃ : T.pathLength Kᵤ ≠ T.pathLength K_w := fun h' =>
+    hne ((IsSupplier.of_pathLength_eq T hc h hK h' hSᵤ).unique hS_w)
+  obtain ⟨h₄, h₅, h₆⟩ := hS_w.2 fun h' => hK (h' ▸ h).eq_root
+  have h₇ : T.IsAncestor Kᵤ S_w := h.chain h₄ (h₆ Kᵤ h (by omega))
+  have h₈ := T.lemma3_11 hc h₇
+  exact IsSupplier.of_pathLength_eq T hc h₇ hK (by omega) hSᵤ
+
+omit [LinearOrder V] in
 /-- Vertices that are identical or adjacent are joined by a walk of length at most 1. -/
 private theorem exists_walk_of_eq_or_adj {H : SimpleGraph V} {x y : V} (h : x = y ∨ H.Adj x y) :
     ∃ p : H.Walk x y, p.length ≤ 1 := by

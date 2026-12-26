@@ -41,16 +41,6 @@ theorem polyTime_leastOf {l : γ → List ℕ} (hl : ComputableInPolyTime l enc 
   unfold leastOf
   fun_prop
 
-/-- The adjacency of two vertices is computed in polynomial time. -/
-@[fun_prop]
-theorem polyTime_adjB {E : γ → List (ℕ × ℕ)} {u v : γ → ℕ}
-    (hE : ComputableInPolyTime E enc encEdges) (hu : ComputableInPolyTime u enc encNat)
-    (hv : ComputableInPolyTime v enc encNat) :
-    ComputableInPolyTime (fun x => adjB (E x) (u x) (v x)) enc encBool := by
-  unfold adjB
-  unfold encEdges at hE
-  fun_prop
-
 /-- The inclusion of two lists is computed in polynomial time. -/
 @[fun_prop]
 theorem polyTime_subsetB {A B : γ → List ℕ} (hA : ComputableInPolyTime A enc encNats)
@@ -299,10 +289,10 @@ theorem TreeStateBound.step {E : List (ℕ × ℕ)} {l : List ℕ} {st : List �
     rcases path_eq_nil_or_mem st.2 j with h' | ⟨n, hn, h'⟩
     · simp [h']
     · exact h' ▸ h.mem_path n hn
-  have hN : (st.1.filter (adjB E v)).length ≤ l.length :=
+  have hN : (st.1.filter (adj E v)).length ≤ l.length :=
     (List.length_filter_le _ _).trans h.length_fst
-  have hNm : ∀ u ∈ st.1.filter (adjB E v), u ∈ l := fun u hu => h.mem_fst u (List.mem_filter.1 hu).1
-  have hhost := (host_le (st.1.filter (adjB E v)) st.2).trans h.length_snd
+  have hNm : ∀ u ∈ st.1.filter (adj E v), u ∈ l := fun u hu => h.mem_fst u (List.mem_filter.1 hu).1
+  have hhost := (host_le (st.1.filter (adj E v)) st.2).trans h.length_snd
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · simpa [treeStep] using h.length_fst
   · intro u hu

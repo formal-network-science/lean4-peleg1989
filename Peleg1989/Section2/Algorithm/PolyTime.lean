@@ -46,15 +46,6 @@ abbrev encClusters : List (ℕ × List (ℕ × ℕ)) ↪ List Bool := encList (e
 
 variable {γ : Type} {enc : γ ↪ List Bool}
 
-/-- Adjacency is decided in polynomial time. -/
-@[fun_prop]
-theorem computableInPolyTime_adj {E : γ → List (ℕ × ℕ)} {u v : γ → ℕ}
-    (hE : ComputableInPolyTime E enc encBall) (hu : ComputableInPolyTime u enc encNat)
-    (hv : ComputableInPolyTime v enc encNat) :
-    ComputableInPolyTime (fun x => adj (E x) (u x) (v x)) enc encBool := by
-  unfold adj
-  fun_prop
-
 /-- The vertices of a ball are listed in polynomial time. -/
 @[fun_prop]
 theorem computableInPolyTime_verts {B : γ → List (ℕ × ℕ)}

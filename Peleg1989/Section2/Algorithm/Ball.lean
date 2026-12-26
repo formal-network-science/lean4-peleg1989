@@ -19,15 +19,6 @@ namespace Peleg1989.BallGrowing
 variable {E : List (ℕ × ℕ)} {R : List ℕ} {B : List (ℕ × ℕ)} {c j u v : ℕ}
   {stop : ℕ → ℕ → Bool}
 
-/-- The adjacency test holds for two distinct vertices whose pair is in the list, in either
-order. -/
-theorem adj_iff : adj E u v = true ↔ u ≠ v ∧ ((u, v) ∈ E ∨ (v, u) ∈ E) := by
-  simp [adj]
-
-/-- The adjacency test is symmetric. -/
-theorem adj_comm (E : List (ℕ × ℕ)) (u v : ℕ) : adj E u v = adj E v u := by
-  rw [Bool.eq_iff_iff, adj_iff, adj_iff, ne_comm, or_comm]
-
 /-! ### One step -/
 
 /-- A ball has as many vertices as pairs. -/

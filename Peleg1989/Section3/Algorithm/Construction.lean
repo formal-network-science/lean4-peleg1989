@@ -2,7 +2,7 @@ module
 
 public import CslibFrontier.Computability.Complexity.Problems.Graph.RotationSystem.Certificate
 public import CslibFrontier.Foundations.Data.List.CourseOfValues
-public import Peleg1989.Basic.PolyTime
+public import Peleg1989.Basic.Adjacency
 
 /-! # Section 3: the construction of the 5-spanner, on lists of natural numbers
 
@@ -30,10 +30,6 @@ open Cslib.Complexity
 /-- The least number in a list, and 0 for the empty list. -/
 def leastOf (l : List ℕ) : ℕ := (l.find? fun v => l.all fun u => decide (v ≤ u)).getD 0
 
-/-- `u` and `v` are different and joined by an edge listed in `E`, in either direction. -/
-def adjB (E : List (ℕ × ℕ)) (u v : ℕ) : Bool :=
-  decide (u ≠ v) && (decide ((u, v) ∈ E) || decide ((v, u) ∈ E))
-
 /-- Every number in `A` is in `B`. -/
 def subsetB (A B : List ℕ) : Bool := A.all fun a => decide (a ∈ B)
 
@@ -44,7 +40,7 @@ def meetsB (A B : List ℕ) : Bool := A.any fun a => decide (a ∈ B)
 
 /-- `v` is a simplicial vertex of the graph with the vertices `S` and the edges `E`. -/
 def simplicialB (E : List (ℕ × ℕ)) (S : List ℕ) (v : ℕ) : Bool :=
-  S.all fun a => S.all fun b => !(adjB E v a && adjB E v b) || (decide (a = b) || adjB E a b)
+  S.all fun a => S.all fun b => !(adj E v a && adj E v b) || (decide (a = b) || adj E a b)
 
 /-- A step of the elimination: the first simplicial vertex of the graph on the remaining vertices
 `st.1` moves to the front of the list `st.2` of the removed vertices. -/
@@ -84,7 +80,7 @@ def insertVertex (N : List ℕ) (v : ℕ) (L : List Node) : List Node :=
 
 /-- Add the vertex `v` to the graph on the vertices `st.1`, which has the clique tree `st.2`. -/
 def treeStep (E : List (ℕ × ℕ)) (st : List ℕ × List Node) (v : ℕ) : List ℕ × List Node :=
-  (v :: st.1, insertVertex (st.1.filter (adjB E v)) v st.2)
+  (v :: st.1, insertVertex (st.1.filter (adj E v)) v st.2)
 
 /-- A rooted clique tree of the chordal graph with the vertices `W` and the edges `E`. -/
 def cliqueTree (E : List (ℕ × ℕ)) (W : List ℕ) : List Node :=

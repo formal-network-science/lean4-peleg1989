@@ -60,7 +60,7 @@ theorem connected_component {r : ℕ} (hr : r ∈ x.1) :
       intro ha
       obtain ⟨hb, hreach⟩ := ih (mem_component_of_adj hr ha hac)
       exact ⟨hb, .trans (SimpleGraph.Adj.reachable
-        (graph_adj_iff_adjB.2 (graph_adj_iff_adjB (X := x.1).1 hac))) hreach⟩
+        (graph_adj_iff_adj.2 (graph_adj_iff_adj (X := x.1).1 hac))) hreach⟩
   have hself := self_mem_component hr
   have hroot (u : {v // v ∈ component x r}) :
       (graph (component x r, x.2)).Reachable ⟨r, hself⟩ u := by
@@ -154,12 +154,12 @@ theorem isSpanner_spannerEdges (hG : IsChordal (graph x)) :
     IsSpanner (graph x) (graph (x.1, spannerEdges x)) 5 := by
   refine (lemma2_1 (fun u v huv => ?_) 5).2 fun u v huv => ?_
   · obtain ⟨r, hr, hu, hv, hadj⟩ := (graph_spannerEdges_adj hG).1 huv
-    exact graph_adj_iff_adjB (X := x.1).2
-      (graph_adj_iff_adjB (X := component x r).1 ((componentSpanner_spec hG hr).1.1 hadj))
+    exact graph_adj_iff_adj (X := x.1).2
+      (graph_adj_iff_adj (X := component x r).1 ((componentSpanner_spec hG hr).1.1 hadj))
   · obtain ⟨r, hr, hu⟩ := exists_representative u.2
     have hv := mem_component_of_adj (mem_of_mem_representatives hr) hu huv
     have hadj : (graph (component x r, x.2)).Adj ⟨u.1, hu⟩ ⟨v.1, hv⟩ :=
-      graph_adj_iff_adjB.2 (graph_adj_iff_adjB (X := x.1).1 huv)
+      graph_adj_iff_adj.2 (graph_adj_iff_adj (X := x.1).1 huv)
     obtain ⟨hreach, hdist⟩ := (componentSpanner_spec hG hr).1.2 _ _ hadj.reachable
     rw [SimpleGraph.dist_eq_one_iff_adj.2 hadj, Nat.cast_one, mul_one] at hdist
     obtain ⟨p, hp⟩ := hreach.exists_walk_length_eq_dist
