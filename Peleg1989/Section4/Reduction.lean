@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Order.Prod.Lex.Basic
 public import Mathlib.Tactic.IntervalCases
 public import Peleg1989.Section2.Reduction
@@ -118,24 +119,6 @@ theorem directedReductionGraph_adj_iff {A : Set (X × Y)} {u v : Vertex X Y} :
     all_goals
       rcases Sym2.eq_iff.1 h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       all_goals simp [directedReductionGraph, hij.ne, hij.ne']
-
-/-- The number of the pairs `i < j`. -/
-private theorem card_filter_lt_eq_choose (X : Type*) [LinearOrder X] [Fintype X] :
-    (Finset.univ.filter fun p : X × X => p.1 < p.2).card = (Fintype.card X).choose 2 := by
-  have h : (Finset.univ.filter fun p : X × X => p.1 < p.2).card =
-      (Finset.univ.filter fun p : X × X => p.2 < p.1).card :=
-    Finset.card_bij (fun p _ => p.swap) (by simp) (fun _ _ _ _ h => Prod.swap_injective h)
-      (fun p hp => ⟨p.swap, by simpa using hp, by simp⟩)
-  have h2 : (Finset.univ : Finset X).offDiag =
-      (Finset.univ.filter fun p : X × X => p.1 < p.2) ∪
-        Finset.univ.filter fun p : X × X => p.2 < p.1 := by
-    ext p
-    simp
-  have h3 := congrArg Finset.card h2
-  rw [Finset.card_union_of_disjoint (Finset.disjoint_filter.2 fun p _ h1 h2 => lt_asymm h1 h2),
-    ← h, Finset.offDiag_card, Finset.card_univ] at h3
-  rw [Nat.choose_two_right, Nat.mul_sub_one, h3]
-  omega
 
 /-- The triangle that contains an arc between two of its vertices, given by its pair `i < j`: no
 triangle for the arcs of `H`. -/
@@ -571,8 +554,8 @@ theorem exists_isDirectedSpanner_two_iff [Finite X] [Finite Y] (A : Set (X × Y)
       refine Finite.of_injective f fun u v h => ?_
       cases u <;> cases v <;> simp_all [f]
     infer_instance
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, ← card_filter_lt_eq_choose X,
-    ← card_filter_lt_eq_choose Y]
+  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, ← Fintype.card_product_filter_lt (α := X),
+    ← Fintype.card_product_filter_lt (α := Y)]
   constructor
   · rintro ⟨D, hD, hK⟩
     refine ⟨_, isEdgeDominating_of_isDirectedSpanner hD, ?_⟩

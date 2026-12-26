@@ -7,6 +7,7 @@ import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Lookup
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Membership
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Binary
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Internal.BinarySizeFacts
 import CslibFrontier.Computability.PolyTime.Graph.RotationSystem
 
 /-! # Section 3: the construction of the 5-spanner runs in polynomial time
@@ -329,11 +330,6 @@ theorem TreeStateBound.step {E : List (ℕ × ℕ)} {l : List ℕ} {st : List �
       · simp
       · exact List.mem_append_left _ (hNm u hu)
 
-/-- The binary code of `k` has at most `k` digits. -/
-theorem length_encNat_le (k : ℕ) : (encNat k).length ≤ k := by
-  rw [encNat_apply, Nat.size_eq_bits_len]
-  exact Nat.size_le_self k
-
 /-- A bound on the length of the code of a list of `s` numbers whose codes have length at most
 `s`. -/
 abbrev listBound (s : ℕ) : ℕ := s * (2 * s + 1)
@@ -352,7 +348,7 @@ theorem TreeStateBound.length_le {l : List ℕ} {st : List ℕ × List Node} (h 
     refine length_encList_le_mul _ (h.length_snd.trans hl) fun n hn => ?_
     have h3 : (encNats n.1).length ≤ listBound s :=
       length_encList_le_mul _ ((h.length_path n hn).trans hl) fun k hk =>
-        (length_encNat_le k).trans ((h.mem_path n hn k hk).trans hl)
+        (length_encNat_le_self k).trans ((h.mem_path n hn k hk).trans hl)
     have h4 : (encNats n.2).length ≤ listBound s :=
       length_encList_le_mul _ ((h.length_clique n hn).trans hl) fun u hu =>
         hs u (h.mem_clique n hn u hu)
@@ -415,7 +411,7 @@ theorem polyTime_pathLengths : ComputableInPolyTime pathLengths encTree encNats 
   unfold pathLengths
   refine courseOfValuesWithInput (length_list _) polyTime_pathLengthStep
     (((length_list (encProd encNats encNats)).polyBounded).add (.const 1)) fun L i hi => ?_
-  exact (length_encNat_le _).trans ((courseOfValuesVal_pathLengthStep_le L i).trans
+  exact (length_encNat_le_self _).trans ((courseOfValuesVal_pathLengthStep_le L i).trans
     (Nat.add_le_add_right hi.le 1))
 
 /-- The edges `E_3 ∪ E_4` are computed in polynomial time from the clique tree. -/
