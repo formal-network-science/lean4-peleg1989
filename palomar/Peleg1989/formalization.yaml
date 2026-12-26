@@ -1,0 +1,352 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Peleg and Schäffer 1989: graph spanners"
+  description: >-
+    A Lean 4 formalization of David Peleg and Alejandro A. Schäffer, "Graph spanners" (J. Graph Theory 13,
+    99-116, 1989).
+
+
+    A t-spanner of a graph G is a subgraph with the same vertices in which every distance is at most t times
+    the distance in G. Proved, for graphs with n vertices: deciding whether a graph has a t-spanner with
+    at most m edges is NP-complete, for directed graphs too; every graph has a (4r+1)-spanner with at most n^(1+1/r) edges, and
+    for r at least 3 some graphs have no (r-2)-spanner with fewer than n^(1+1/r)/4 edges; every chordal graph
+    has a 2-spanner with O(n^1.5) edges, which is optimal, a 3-spanner with O(n log n) edges and a 5-spanner
+    with at most 2n-2 edges; and some strongly connected directed graphs with at least n^2/(2t^2) edges have
+    no t-spanner but themselves.
+
+
+    NP-completeness and the polynomial-time constructions of the paper are theorems about multi-tape Turing
+    machines. The results from the literature that the proofs use are proved too: partitions of a graph into
+    clusters, dense graphs of large girth, the NP-completeness of the edge dominating set problem for
+    bipartite graphs, and the separators and clique trees of chordal graphs. Lemma 4.1, on directed graphs,
+    is proved for at least two vertices.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["math.CO", "cs.DM", "cs.DS", "cs.CC"]
+  msc2020: ["05C12", "05C35", "05C75", "05C85", "05C20", "68Q17", "68R10"]
+
+sources:
+  - title: "Graph spanners"
+    authors:
+      - "David Peleg"
+      - "Alejandro A. Schäffer"
+    id: "doi:10.1002/jgt.3190130114"
+    type: "article"
+    location: "Journal of Graph Theory 13 (1), 99-116 (1989)"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+  - title: "Complexity of network synchronization"
+    authors:
+      - "Baruch Awerbuch"
+    id: "doi:10.1145/4221.4227"
+    type: "article"
+    location: "Journal of the ACM 32 (4), 804-823 (1985)"
+    relationship: "independently-proves"
+    note: >-
+      The partition of a graph into clusters of small radius with few pairs of neighboring clusters. Proved by
+      ball growing. The article was not consulted.
+  - title: "Extremal Graph Theory"
+    authors:
+      - "Béla Bollobás"
+    type: "book"
+    location: "Academic Press (1978)"
+    relationship: "independently-proves"
+    note: >-
+      Graphs of girth at least r with n^(1+1/r)/4 edges. Proved for a graph that is maximal among those of
+      bounded degree and large girth. The book was not consulted.
+  - title: "Computers and Intractability: A Guide to the Theory of NP-Completeness"
+    authors:
+      - "Michael R. Garey"
+      - "David S. Johnson"
+    type: "book"
+    location: "W. H. Freeman (1979)"
+    relationship: "independently-proves"
+    note: >-
+      The NP-completeness of the edge dominating set problem for bipartite graphs, by a reduction from the
+      satisfiability of formulas in conjunctive normal form. The book was not consulted.
+  - title: "A separator theorem for chordal graphs"
+    authors:
+      - "John R. Gilbert"
+      - "Donald J. Rose"
+      - "Anders Edenbrandt"
+    id: "doi:10.1137/0605032"
+    type: "article"
+    location: "SIAM Journal on Algebraic and Discrete Methods 5 (3), 306-313 (1984)"
+    relationship: "independently-proves"
+    note: >-
+      A maximal clique separates a chordal graph into components with at most half of the vertices. Proved
+      with the Helly property of the subtrees of a clique tree. The article was not consulted.
+  - title: "The intersection graphs of subtrees in trees are exactly the chordal graphs"
+    authors:
+      - "Fănică Gavril"
+    id: "doi:10.1016/0095-8956(74)90094-X"
+    type: "article"
+    location: "Journal of Combinatorial Theory, Series B 16 (1), 47-56 (1974)"
+    relationship: "independently-proves"
+    note: >-
+      The chordal graphs are the graphs with a clique tree. Proved by adding simplicial vertices one by one.
+      The article was not consulted.
+  - title: "A characterisation of rigid circuit graphs"
+    authors:
+      - "Peter Buneman"
+    id: "doi:10.1016/0012-365X(74)90002-8"
+    type: "article"
+    location: "Discrete Mathematics 9 (3), 205-212 (1974)"
+    relationship: "independently-proves"
+    note: "The same characterization of chordal graphs. The article was not consulted."
+  - title: "Algorithmic Graph Theory and Perfect Graphs"
+    authors:
+      - "Martin Charles Golumbic"
+    type: "book"
+    location: "Academic Press (1980)"
+    relationship: "independently-proves"
+    note: >-
+      Split graphs are chordal, and a chordal graph with n vertices has at most n maximal cliques. Proved with
+      simplicial vertices. The book was not consulted.
+  - title: "An optimal synchronizer for the hypercube"
+    authors:
+      - "David Peleg"
+      - "Jeffrey D. Ullman"
+    id: "doi:10.1145/41840.41847"
+    type: "article"
+    location: "Proceedings of the 6th ACM Symposium on Principles of Distributed Computing, 77-85 (1987)"
+    relationship: "independently-proves"
+    note: >-
+      The 3-spanner of the d-dimensional cube with fewer than 7 * 2^d edges. Proved with dominating sets made
+      from Hamming codes, which give 4 * 2^d. The article was not consulted.
+
+related_formalizations:
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+    note: >-
+      Lean 4. Polynomial-time computability on Turing machines, the theorem of Cook and Levin, Hamming codes
+      and Euler's formula for drawings in the plane are used here. Its main branch also has a characterization
+      of chordal graphs by subtrees of a tree, which is not in the commit used.
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "independent"
+    note: >-
+      Lean 4, PaperLib: multiplicative spanners of general graphs with a greedy bound, dense graphs of large
+      girth, chordal graphs with elimination orders and clique trees. Not used.
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "independent"
+    note: "Lean 4: Dirac's theorem and simplicial vertices of chordal graphs. Not used."
+  - id: "https://github.com/LeanPool/lean-pool"
+    relationship: "independent"
+    note: "Lean 4: clique trees of chordal graphs. Not used."
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+    note: "Mathlib has the graphs, their distances and girth, projective planes and Bertrand's postulate."
+
+status:
+  scope: >-
+    Every mathematical claim of the paper is stated and proved, a few in a corrected form: the results of Section 2 on general graphs,
+    with the NP-completeness, the constructions in polynomial time, the lower bounds and the classes of graphs
+    with sparse spanners; the 2-spanners, 3-spanners and 5-spanners of chordal graphs of Section 3, with the
+    lemmas on clique trees, leaders and suppliers; Section 4 on directed graphs; the Example and the figures.
+    Lemma 4.1 is proved for graphs with at least two vertices, since it fails for one. The results from the
+    literature that the proofs use, or that the paper states as lemmas, are proved. Not
+    formalized: the paper's accounts of other work, on synchronizers, routing tables, embeddings and geometric
+    spanners, and the linear-time algorithm for separators that it mentions.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-6"]
+      framework: "Claude Code 2.1.358, in the VS Code extension"
+      tool_setup: "TO FILL"
+      cost:
+        wall_time: "TO FILL"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: >-
+        The maintainer asked for the formalization of the paper with the formalize-math-paper skill. Its
+        rules and the conventions of the collection settled the other choices.
+  spend_usd: "not tracked"
+  notes: >-
+    The maintainer chose the paper; Claude Code, with Claude Opus 5.6, wrote the formalization and the
+    documents, with independent agent reviews of the statements, the proofs, the findings and the literature.
+    No person has reviewed the proofs. See docs/Peleg1989/CREDITS.md in the repository at the submitted
+    commit.
+
+fidelity:
+  divergences: >-
+    Readings. Graphs are finite simple graphs. The paper defines spanners of connected graphs; in a
+    disconnected graph the distances of the vertices joined by a path are compared. "Infinitely many n-vertex
+    graphs" is proved for every large n, and the bounds O(f) and Omega(f) have explicit constants. The number r
+    of Corollary 2.6 and Theorem 2.9 is real. Polynomial time is that of multi-tape Turing machines, with
+    graphs given by lists of vertices and edges in binary; in the algorithm of Theorem 2.4 the number k is a
+    ratio of two integers, part of the input. The other readings are in docs/Peleg1989/REPORT.md, Section 6.
+
+
+    Statements. Lemma 4.1 supposes n >= 2 (E19): the only directed graph with one vertex and no loop has no
+    edge. Its connectivity is stated in two theorems: between n/(2t^2) and n/t^2 + 1 for the paper's graph,
+    and at most 2n/t^2 for a graph that is another one when n < t^2. Theorem 4.2 asks for strongly connected graphs (E21), without which a complete
+    bipartite graph with all edges directed one way satisfies it.
+
+
+    Proofs. The proofs make the paper's arguments, and repair a step where it fails or has a gap. Theorem
+    2.2: a bipartite graph without edges is sent to a single vertex, since the graph of the reduction would
+    not be connected (E1). Corollary 2.6: a graph with at most one vertex is its own spanner (E4), and the
+    algorithm replaces n^(1/r) by a rational power, since an algorithm cannot compare with n^(1/r) for every
+    real r. Lemma 3.3: the vertices left over for general n, which the paper does not place, are joined to one
+    point (E8). Lemmas 3.11, 3.14 and 3.15: equal cliques and the root are treated apart (E10, E11, E12).
+    Lemma 3.16: at most one edge, not one, is counted for each clique (E14). Lemma 3.17: the first clique with
+    another supplier is taken after J_1, C(u) = R is excluded first, the case of a leader equal to the root's is treated apart, and one
+    path covers the cases that the paper separates (E15, E16). Lemma 4.1: the distances around the ring are
+    compared modulo n, since a whole lap is possible, and loops are left out for t = 1 (E20).
+
+
+    The paper gives no argument for the polynomial time of Theorem 3.18, the NP-completeness for directed
+    graphs, the edge-connectivity of Lemma 4.1 and some remarks; the proofs of these are the formalization's.
+    The tables are in docs/Peleg1989/REPORT.md, Section 7.
+
+
+    Cited results. They are proved by arguments that are not claimed to be the sources'. The report, Section
+    2, names the argument of each.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.6 sub-agent: the statements of the library and of the Challenge, against the scan of the paper"
+    - "Claude Opus 5.6 sub-agent: the proofs of Sections 2 and 4 and the findings on them, against the scan"
+    - "Claude Opus 5.6 sub-agent: the proofs of Section 3 and the findings on them, against the scan"
+    - "Claude Opus 5.6 sub-agent: the findings, readings and departures of the report, the README and the metadata, against the scan and the Lean code"
+    - "Claude Opus 5.6 sub-agent: the account of the literature, the simpler proofs and the open directions, against the sources"
+  notes: >-
+    Independent agents checked the statements against the scan of the paper, compared the proofs with the
+    paper's arguments, and checked the findings of the report and its account of the literature. No person has
+    reviewed the work.
+
+alignment:
+  namespace: "Peleg1989Challenge"
+  statements:
+    - source: "Definition of a spanner, p. 99"
+      lean: "Peleg1989Challenge.isSpanner_iff_of_connected"
+      module: "Peleg1989.Challenge"
+      status: "proved"
+      note: "ties the definition for all graphs to the paper's, for connected graphs"
+    - source: "Lemma 2.1, p. 100"
+      lean: "Peleg1989Challenge.lemma2_1"
+      module: "Peleg1989.Challenge"
+      status: "proved"
+      note: "a subgraph is a t-spanner exactly when the ends of every edge are at distance at most t in it"
+    - source: "The formalization's encoding of the spanner problem"
+      lean: "Peleg1989Challenge.mem_spannerProblem_iff"
+      module: "Peleg1989.Challenge"
+      status: "proved"
+      note: "ties the instances, given by lists, to graphs on the vertices 0, ..., n-1"
+    - source: "The formalization's encoding of the directed spanner problem"
+      lean: "Peleg1989Challenge.mem_directedSpannerProblem_iff"
+      module: "Peleg1989.Challenge"
+      status: "proved"
+      note: "the same for directed graphs"
+    - source: "Theorem 2.2, p. 100"
+      lean: "Peleg1989Challenge.theorem2_2"
+      module: "Peleg1989.Challenge"
+      status: "proved"
+      note: "whether a graph has a t-spanner with at most m edges is NP-complete"
+    - source: "Theorem 2.2, proof, p. 101"
+      lean: "Peleg1989Challenge.theorem2_2_two"
+      module: "Peleg1989.Challenge"
+      status: "proved"
+      note: "the same for t = 2 and connected graphs"
+    - source: "Theorem 2.4, p. 102"
+      lean: "Peleg1989Challenge.theorem2_4"
+      module: "Peleg1989.Challenge"
+      status: "proved"
+      note: "a (4 log_k n + 1)-spanner with at most kn edges"
+    - source: "Theorem 2.4, p. 102, polynomial-time constructable"
+      lean: "Peleg1989Challenge.theorem2_4_polyTime"
+      module: "Peleg1989.Challenge"
+      status: "proved"
+      note: "one algorithm for all graphs and all rational k"
+    - source: "Corollary 2.5, p. 103"
+      lean: "Peleg1989Challenge.corollary2_5"
+      module: "Peleg1989.Challenge"
+      status: "proved"
+      note: "a (4 log_2 n + 1)-spanner with at most 2n edges"
+    - source: "Corollary 2.5, p. 103, polynomial-time constructable"
+      lean: "Peleg1989Challenge.corollary2_5_polyTime"
+      module: "Peleg1989.Challenge"
+      status: "proved"
+      note: "one algorithm for all graphs"
+    - source: "Corollary 2.6, p. 103"
+      lean: "Peleg1989Challenge.corollary2_6"
+      module: "Peleg1989.Challenge"
+      status: "proved"
+      note: "a (4r + 1)-spanner with at most n^(1+1/r) edges, r real"
+    - source: "Corollary 2.6, p. 103, polynomial-time constructable"
+      lean: "Peleg1989Challenge.corollary2_6_polyTime"
+      module: "Peleg1989.Challenge"
+      status: "proved"
+      note: "one algorithm for each r"
+    - source: "Theorem 2.9, p. 104"
+      lean: "Peleg1989Challenge.theorem2_9"
+      module: "Peleg1989.Challenge"
+      status: "proved"
+      note: "graphs whose (r-2)-spanners have at least n^(1+1/r)/4 edges, for every large n"
+    - source: "Lemma 2.10, p. 104"
+      lean: "Peleg1989Challenge.lemma2_10"
+      module: "Peleg1989.Challenge"
+      status: "proved"
+      note: "a 3-spanner of the d-dimensional cube with fewer than 7 * 2^d edges"
+    - source: "Theorem 3.2, p. 105"
+      lean: "Peleg1989Challenge.theorem3_2"
+      module: "Peleg1989.Challenge"
+      status: "proved"
+      note: "a 2-spanner of a chordal graph with at most 2 n^1.5 edges"
+    - source: "Lemma 3.3, p. 105"
+      lean: "Peleg1989Challenge.lemma3_3"
+      module: "Peleg1989.Challenge"
+      status: "proved"
+      note: "split graphs whose 2-spanners have at least c n^1.5 edges, for every large n"
+    - source: "Theorem 3.7, p. 108"
+      lean: "Peleg1989Challenge.theorem3_7"
+      module: "Peleg1989.Challenge"
+      status: "proved"
+      note: "a 3-spanner of a chordal graph with at most n + n log_2 n edges"
+    - source: "Theorem 3.18, p. 114"
+      lean: "Peleg1989Challenge.theorem3_18"
+      module: "Peleg1989.Challenge"
+      status: "proved"
+      note: "a 5-spanner of a chordal graph with at most 2n - 2 edges"
+    - source: "Theorem 3.18, p. 114, constructed in polynomial time"
+      lean: "Peleg1989Challenge.theorem3_18_polyTime"
+      module: "Peleg1989.Challenge"
+      status: "proved"
+      note: "one algorithm for all chordal graphs"
+    - source: "Section 4, p. 114, NP-completeness"
+      lean: "Peleg1989Challenge.directed_npComplete"
+      module: "Peleg1989.Challenge"
+      status: "proved"
+      note: "the problem of Theorem 2.2 for directed graphs"
+    - source: "Lemma 4.1, p. 114"
+      lean: "Peleg1989Challenge.lemma4_1"
+      module: "Peleg1989.Challenge"
+      status: "proved, corrected"
+      note: "for n >= 2 (E19); the paper's graph, with its edge-connectivity between n/(2t^2) and n/t^2 + 1"
+    - source: "Lemma 4.1, p. 114, the printed edge-connectivity"
+      lean: "Peleg1989Challenge.lemma4_1_printed"
+      module: "Peleg1989.Challenge"
+      status: "proved, corrected"
+      note: "for n >= 2 (E19), with an edge-connectivity of at most 2n/t^2"
+    - source: "Theorem 4.2, p. 115"
+      lean: "Peleg1989Challenge.theorem4_2"
+      module: "Peleg1989.Challenge"
+      status: "proved"
+      note: "for strongly connected graphs, a condition that the paper has only in the text (E21)"
+
+acknowledgements: >-
+  Mathlib (graphs, projective planes, Bertrand's postulate). CSLib (Turing machines) and CSLib Frontier
+  (polynomial time, the theorem of Cook and Levin, Hamming codes, Euler's formula). The libraries of the
+  collection, NetworkScience and NetSciReduction.

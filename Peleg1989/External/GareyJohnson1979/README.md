@@ -9,7 +9,7 @@ Math. 38 (1980), 364–372, <https://doi.org/10.1137/0138030>.
 set of size at most `K`, for an integer `K ≥ 1`, is an NP-complete problem.
 
 [`EdgeDominatingSet.lean`](EdgeDominatingSet.lean),
-`External.GareyJohnson1979.edgeDominatingSet_npComplete`. An instance consists of the lists of the
+[`External.GareyJohnson1979.edgeDominatingSet_npComplete`](EdgeDominatingSet.lean#L543). An instance consists of the lists of the
 vertices of `X`, of the vertices of `Y` and of the edges, and of `K`, with all numbers in binary.
 NP-completeness is that of the Challenge: polynomial time on the multi-tape Turing machines of CSLib.
 

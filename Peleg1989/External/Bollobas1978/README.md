@@ -5,7 +5,7 @@ B. Bollobás, *Extremal Graph Theory*, Academic Press, 1978. Reference [3] of th
 **Statement** (Lemma 2.7 of the paper, p. 104). For every `r ≥ 1` there exist infinitely many
 `n`-vertex graphs with girth `g ≥ r` and at least `¼ n^{1 + 1/r}` edges.
 
-[`Girth.lean`](Girth.lean), `External.Bollobas1978.exists_girth_ge`. The number `r` is real, there is
+[`Girth.lean`](Girth.lean), [`External.Bollobas1978.exists_girth_ge`](Girth.lean#L76). The number `r` is real, there is
 a graph for every large `n`, and it is connected, so that the graphs of Theorem 2.9 are connected as
 the paper's definition of a spanner asks. The girth is Mathlib's `egirth`, infinite for a graph
 without cycles.

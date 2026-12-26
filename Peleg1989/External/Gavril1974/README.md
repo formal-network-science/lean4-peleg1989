@@ -10,8 +10,8 @@
 over its maximal cliques such that for every vertex `v` the maximal cliques that contain `v` induce a
 subtree. The subtrees of two distinct vertices intersect if and only if the vertices are adjacent.
 
-[`CliqueTree.lean`](CliqueTree.lean), `External.Gavril1974.isChordal_iff_exists_isCliqueTree` and
-`External.Gavril1974.exists_mem_maxClique_iff`. Clique trees are `IsCliqueTree` in
+[`CliqueTree.lean`](CliqueTree.lean), [`External.Gavril1974.isChordal_iff_exists_isCliqueTree`](CliqueTree.lean#L135) and
+[`External.Gavril1974.exists_mem_maxClique_iff`](CliqueTree.lean#L173). Clique trees are [`IsCliqueTree`](../../Basic/Chordal/Defs.lean#L22) in
 [`Basic/Chordal/Defs.lean`](../../Basic/Chordal/Defs.lean).
 
 **Use.** The clique trees of the 5-spanner, Lemmas 3.9 to 3.17, and here also the proof of

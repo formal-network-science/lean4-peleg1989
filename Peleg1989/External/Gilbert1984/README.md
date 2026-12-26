@@ -7,7 +7,7 @@ Discrete Methods 5 (1984), 306–313, <https://doi.org/10.1137/0605032>. Referen
 clique `C` such that, when the vertices of `C` are deleted, every connected component of the rest has
 at most `n / 2` vertices.
 
-[`Separator.lean`](Separator.lean), `External.Gilbert1984.exists_separating_clique`.
+[`Separator.lean`](Separator.lean), [`External.Gilbert1984.exists_separating_clique`](Separator.lean#L24).
 
 **Use.** The partition algorithm of the 3-spanner, Lemma 3.5 and Theorem 3.7. The paper also mentions an
 algorithm of the source that finds `C` in time `O(|E|)`, which no statement of the paper uses.
