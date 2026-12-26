@@ -165,8 +165,8 @@ theorem isChordal_iff_exists_isCliqueTree {V : Type*} [Finite V] (G : SimpleGrap
       exact hK ⟨x, hxW⟩ ⟨L, hvL, hxL⟩
     exact ⟨v, v.2, K.2.prop.subset hKW⟩
 
-/-- Buneman (1974) and Gavril (1974), cited as Theorem 3.8, second part: the subtrees corresponding to distinct vertices
-`v, w ∈ V` intersect if and only if `v` and `w` are adjacent.
+/-- Buneman (1974) and Gavril (1974), cited as Theorem 3.8, second part: the subtrees corresponding
+to distinct vertices `v, w ∈ V` intersect if and only if `v` and `w` are adjacent.
 
 Proof: two distinct vertices of a clique are adjacent, and the clique `{v, w}` of two adjacent
 vertices is contained in a maximal clique. -/

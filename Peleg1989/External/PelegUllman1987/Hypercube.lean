@@ -135,7 +135,8 @@ theorem exists_spanner_cube_add {a b : ℕ} (hab : a ≤ b + 1) (hba : b ≤ a +
   choose p hpA hp using hA'
   choose q hqB hq using hB'
   obtain ⟨hle, hwalk⟩ :=
-    exists_walk_detourGraph (G := cube a) (H := cube b) (fun x => ⟨hpA x, (hp x).imp id cube_adj_iff.2⟩)
+    exists_walk_detourGraph (G := cube a) (H := cube b)
+      (fun x => ⟨hpA x, (hp x).imp id cube_adj_iff.2⟩)
       fun y => ⟨hqB y, (hq y).imp id cube_adj_iff.2⟩
   let e := cubeProdIso a b
   let e' := SimpleGraph.Iso.map e.toEquiv (detourGraph (cube a) (cube b) p q A B)

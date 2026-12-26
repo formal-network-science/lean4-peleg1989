@@ -104,8 +104,8 @@ theorem corollary2_6 {V : Type*} [Fintype V] (G : SimpleGraph V) {r : ℝ} (hr :
       (G'.edgeSet.ncard : ℝ) ≤ (Fintype.card V : ℝ) ^ (1 + 1 / r) :=
   Peleg1989.corollary2_6 G hr
 
-/-- **Corollary 2.6** (`cor:2.6.alg`), the construction: for every fixed real `r ≥ 1`, a polynomial-time
-algorithm computes a `(4r + 1)`-spanner with at most `n^{1 + 1/r}` edges. -/
+/-- **Corollary 2.6** (`cor:2.6.alg`), the construction: for every fixed real `r ≥ 1`, a
+polynomial-time algorithm computes a `(4r + 1)`-spanner with at most `n^{1 + 1/r}` edges. -/
 theorem corollary2_6_polyTime {r : ℝ} (hr : 1 ≤ r) :
     ∃ f : GraphData → List (ℕ × ℕ), PolyTime f encGraph encEdges ∧ ∀ x : GraphData,
       IsSpanner (graph x) (graph (x.1, f x)) (4 * r + 1) ∧
@@ -127,23 +127,23 @@ theorem lemma2_10 (d : ℕ) : ∃ G', IsSpanner (cube d) G' 3 ∧ G'.edgeSet.nca
 
 /-! ### Chordal graphs -/
 
-/-- **Theorem 3.2** (`thm:3.2`). For every `n`-vertex chordal graph `G = (V, E)` there is a 2-spanner
-`G' = (V, E')` with `O(n^{1.5})` edges. The constant of the `O` is 2. -/
+/-- **Theorem 3.2** (`thm:3.2`). For every `n`-vertex chordal graph `G = (V, E)` there is a
+2-spanner `G' = (V, E')` with `O(n^{1.5})` edges. The constant of the `O` is 2. -/
 theorem theorem3_2 {V : Type*} [Finite V] {G : SimpleGraph V} (hG : IsChordal G) :
     ∃ G', IsSpanner G G' 2 ∧
       (G'.edgeSet.ncard : ℝ) ≤ 2 * (Nat.card V : ℝ) ^ (1.5 : ℝ) :=
   Peleg1989.theorem3_2 hG
 
-/-- **Lemma 3.3** (`lem:3.3`). There exist infinitely many `n`-vertex chordal graphs `G = (V, E)` for
-which every 2-spanner requires `Ω(n^{1.5})` edges. They are split graphs, and there is one, connected,
-for every large `n`. -/
+/-- **Lemma 3.3** (`lem:3.3`). There exist infinitely many `n`-vertex chordal graphs `G = (V, E)`
+for which every 2-spanner requires `Ω(n^{1.5})` edges. They are split graphs, and there is one,
+connected, for every large `n`. -/
 theorem lemma3_3 : ∃ c > (0 : ℝ), ∃ N : ℕ, ∀ n ≥ N, ∃ G : SimpleGraph (Fin n),
     G.Connected ∧ IsSplit G ∧ IsChordal G ∧
       ∀ G', IsSpanner G G' 2 → c * (n : ℝ) ^ (1.5 : ℝ) ≤ G'.edgeSet.ncard :=
   Peleg1989.lemma3_3
 
-/-- **Theorem 3.7** (`thm:3.7`). For every `n`-vertex chordal graph `G = (V, E)` there is a 3-spanner
-`G' = (V, E')` with `O(n log n)` edges. -/
+/-- **Theorem 3.7** (`thm:3.7`). For every `n`-vertex chordal graph `G = (V, E)` there is a
+3-spanner `G' = (V, E')` with `O(n log n)` edges. -/
 theorem theorem3_7 {V : Type*} [Finite V] {G : SimpleGraph V} (hG : IsChordal G) :
     ∃ G', IsSpanner G G' 3 ∧ (G'.edgeSet.ncard : ℝ) ≤
       Nat.card V + Nat.card V * Real.logb 2 (Nat.card V) :=
@@ -156,8 +156,8 @@ theorem theorem3_18 {V : Type*} [Finite V] {G : SimpleGraph V} (hG : IsChordal G
     ∃ G', IsSpanner G G' 5 ∧ G'.edgeSet.ncard ≤ 2 * Nat.card V - 2 :=
   Peleg1989.theorem3_18 hG
 
-/-- **Theorem 3.18** (`thm:3.18.alg`), the construction: a polynomial-time algorithm computes, from a
-chordal graph, the edges of a 5-spanner with at most `2n - 2` edges. -/
+/-- **Theorem 3.18** (`thm:3.18.alg`), the construction: a polynomial-time algorithm computes, from
+a chordal graph, the edges of a 5-spanner with at most `2n - 2` edges. -/
 theorem theorem3_18_polyTime :
     ∃ f : GraphData → List (ℕ × ℕ), PolyTime f encGraph encEdges ∧
       ∀ x : GraphData, IsChordal (graph x) →
@@ -173,8 +173,8 @@ it has a `t`-spanner with `m` or fewer edges, is NP-complete. -/
 theorem directed_npComplete : NPComplete encInstance DirectedSpannerProblem :=
   Peleg1989.directed_npComplete
 
-/-- **Lemma 4.1** (`lem:4.1`). For every `t ≥ 1` and `n ≥ t` there exists an `n`-vertex directed graph
-`G` with `Ω(n² / t²)` edges and `O(n / t²)` directed edge-connectivity for which the only
+/-- **Lemma 4.1** (`lem:4.1`). For every `t ≥ 1` and `n ≥ t` there exists an `n`-vertex directed
+graph `G` with `Ω(n² / t²)` edges and `O(n / t²)` directed edge-connectivity for which the only
 `t`-spanner is `G` itself. The edge-connectivity is also `Ω(n / t²)`. For `n = 1` the only graph has
 no edge: the bounds need `n ≥ 2`. -/
 theorem lemma4_1 {t n : ℕ} (ht : 1 ≤ t) (htn : t ≤ n) (hn : 2 ≤ n) :
@@ -185,9 +185,9 @@ theorem lemma4_1 {t n : ℕ} (ht : 1 ≤ t) (htn : t ≤ n) (hn : 2 ≤ n) :
             ∀ D', IsDirectedSpanner D D' t ↔ D' = D :=
   Peleg1989.lemma4_1 ht htn hn
 
-/-- **Theorem 4.2** (`thm:4.2`). For every `t ≥ 1` there are infinitely many `n`-vertex directed graphs
-for which every `t`-spanner requires `Ω(n² / t²)` edges: one for every `n ≥ max(t, 2)`, with the
-constant `1/2`. The graphs are strongly connected. -/
+/-- **Theorem 4.2** (`thm:4.2`). For every `t ≥ 1` there are infinitely many `n`-vertex directed
+graphs for which every `t`-spanner requires `Ω(n² / t²)` edges: one for every `n ≥ max(t, 2)`, with
+the constant `1/2`. The graphs are strongly connected. -/
 theorem theorem4_2 {t : ℕ} (ht : 1 ≤ t) : ∀ n : ℕ, t ≤ n → 2 ≤ n →
     ∃ D : Digraph (Fin n), (∀ u, ¬ D.Adj u u) ∧ (∀ u v, Reaches D u v) ∧
       ∀ D', IsDirectedSpanner D D' t → (n : ℝ) ^ 2 / (2 * t ^ 2) ≤ (arcs D').ncard :=

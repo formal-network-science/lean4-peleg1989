@@ -37,8 +37,8 @@ private theorem one_lt_ratio {a b : ℕ} (hb : 0 < b) (hab : b < a) : (1 : ℝ) 
   rw [one_lt_div (by exact_mod_cast hb)]
   exact_mod_cast hab
 
-/-- **Lemma 2.3** (`lem:2.3.alg`), the construction: a polynomial-time algorithm computes, from a graph
-and `k = a / b` with `1 < k < n`, a `(log_k n)`-partition with density at most `(k - 1) n`. -/
+/-- **Lemma 2.3** (`lem:2.3.alg`), the construction: a polynomial-time algorithm computes, from a
+graph and `k = a / b` with `1 < k < n`, a `(log_k n)`-partition with density at most `(k - 1) n`. -/
 theorem lemma2_3_polyTime :
     ∃ f : GraphData × ℕ × ℕ → List (ℕ × List ℕ),
       PolyTime f encInstance (encList (encProd encNat (encList encNat))) ∧
@@ -82,8 +82,8 @@ theorem theorem2_4_polyTime :
       fun _ hj h => le_logb_of_pow_le hk hj h,
       ncard_spannerEdges_le (isRatioTest_ratioTest hb) hk.le⟩
 
-/-- **Corollary 2.5** (`cor:2.5.alg`), the construction: the algorithm of Theorem 2.4 with `k = 2`. Its
-bounds do not need `k < n`, so that graphs with at most two vertices are not a separate case. -/
+/-- **Corollary 2.5** (`cor:2.5.alg`), the construction: the algorithm of Theorem 2.4 with `k = 2`.
+Its bounds do not need `k < n`, so that graphs with at most two vertices are not a separate case. -/
 theorem corollary2_5_polyTime :
     ∃ f : GraphData → List (ℕ × ℕ), PolyTime f encGraph encEdges ∧ ∀ x : GraphData,
       IsSpanner (graph x) (graph (x.1, f x)) (4 * Real.logb 2 (Nat.card {v // v ∈ x.1}) + 1) ∧
@@ -97,8 +97,8 @@ theorem corollary2_5_polyTime :
       fun _ hj h => le_logb_of_pow_le one_lt_two hj h
   · exact_mod_cast ncard_spannerEdges_le (x := x) htest one_le_two
 
-/-- **Corollary 2.6** (`cor:2.6.alg`), the construction: for every fixed real `r ≥ 1`, a polynomial-time
-algorithm computes a `(4r + 1)`-spanner with at most `n^{1 + 1/r}` edges.
+/-- **Corollary 2.6** (`cor:2.6.alg`), the construction: for every fixed real `r ≥ 1`, a
+polynomial-time algorithm computes a `(4r + 1)`-spanner with at most `n^{1 + 1/r}` edges.
 
 Departure from the paper: the paper takes `k = n^{1/r}`, but an algorithm cannot compare numbers
 with `n^{1/r}` for every real number `r`. The algorithm takes `k = n^{d/m}` for a fraction `m / d`

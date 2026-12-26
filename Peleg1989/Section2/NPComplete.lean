@@ -13,9 +13,10 @@ import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime
 /-! # Section 2: finding a sparsest spanner is NP-complete
 
 The reduction of `Peleg1989.Section2.Reduction` on encoded instances. `Peleg1989.spannerInstance`
-computes the lists of the vertices and of the edges of `G(H)` (`Peleg1989.reductionData`), with `t = 2` and `m = K + n_x (n_x - 1) + n_y (n_y - 1)`. A graph `H` without edges, for which
-`G(H)` need not be connected, is sent to a single vertex with the bound `m = K`: both instances are
-positive when `K ≥ 1` and negative when `K = 0`. -/
+computes the lists of the vertices and of the edges of `G(H)` (`Peleg1989.reductionData`), with
+`t = 2` and `m = K + n_x (n_x - 1) + n_y (n_y - 1)`. A graph `H` without edges, for which `G(H)` need
+not be connected, is sent to a single vertex with the bound `m = K`: both instances are positive when
+`K ≥ 1` and negative when `K = 0`. -/
 
 @[expose] public section
 

@@ -69,8 +69,8 @@ def arcs (D : Digraph V) : Set (V × V) := {a | D.Adj a.1 a.2}
 def deleteArcs (D : Digraph V) (F : Set (V × V)) : Digraph V where
   Adj u v := D.Adj u v ∧ (u, v) ∉ F
 
-/-- The (strong) edge-connectivity of a finite directed graph: the least number of arcs whose removal
-leaves a directed graph that is not strongly connected. -/
+/-- The (strong) edge-connectivity of a finite directed graph: the least number of arcs whose
+removal leaves a directed graph that is not strongly connected. -/
 noncomputable def edgeConnectivity (D : Digraph V) : ℕ :=
   sInf {k | ∃ F ⊆ arcs D, F.ncard = k ∧ ¬ ∀ u v, Reaches (deleteArcs D F) u v}
 

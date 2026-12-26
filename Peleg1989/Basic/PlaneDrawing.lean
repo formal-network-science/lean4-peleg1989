@@ -107,8 +107,9 @@ private theorem exists_isEmbedding {n : ℕ} {G : SimpleGraph (Fin n)} {x : Fin 
     · rfl
 
 /-- A simple graph with `n ≥ 3` vertices that is drawn in the plane without crossings has at most
-`3n - 6` edges: the vertices are distinct points `x v`, each edge `e` is a simple curve `γ e` between
-its two endpoints, and no curve meets a vertex or another curve except at common endpoints. -/
+`3n - 6` edges: the vertices are distinct points `x v`, each edge `e` is a simple curve `γ e`
+between its two endpoints, and no curve meets a vertex or another curve except at common endpoints.
+-/
 theorem ncard_edgeSet_add_six_le_of_drawing {n : ℕ} (hn : 3 ≤ n) {G : SimpleGraph (Fin n)}
     {x : Fin n → ℂ} {γ : G.edgeSet → C(unitInterval, ℂ)} (hx : Function.Injective x)
     (hγ : ∀ e, Function.Injective (γ e) ∧ ∃ u v, e.1 = s(u, v) ∧ γ e 0 = x u ∧ γ e 1 = x v)
