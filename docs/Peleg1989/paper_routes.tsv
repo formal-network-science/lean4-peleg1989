@@ -1,0 +1,73 @@
+# label	environment	proved	cited statements
+# Peleg and Schäffer 1989 has no TeX source: the labels are the formalization's, one per claim, named
+# after the paper's number or, for a claim without one, after its section (text:3-girth) or figure. A
+# claim that the paper states without an argument, or takes from another work, has proved = 0. A label
+# that ends in .alg is the polynomial-time construction of the result. The results of other works that
+# the proofs cite without a number of this paper have the prefix ext.
+#
+# 2. Sparse spanners for general undirected graphs (pp. 100-104)
+lem:2.1	lemma	0
+ext:gt2	cited	0
+thm:2.2	theorem	1	lem:2.1,ext:gt2
+thm:2.2.two	theorem	1	lem:2.1,ext:gt2
+fig:2	figure	0
+fig:3	figure	0
+lem:2.3	cited	0
+lem:2.3.alg	cited	0
+thm:2.4	theorem	1	lem:2.3
+thm:2.4.alg	theorem	1	lem:2.3.alg
+cor:2.5	corollary	1	thm:2.4
+cor:2.5.alg	corollary	1	thm:2.4.alg
+cor:2.6	corollary	1	thm:2.4
+cor:2.6.alg	corollary	1	thm:2.4.alg
+lem:2.7	cited	0
+lem:2.8	lemma	1
+thm:2.9	theorem	1	lem:2.7,lem:2.8
+text:2-tight	claim	0
+text:2-sparse	claim	0
+text:2-degree	claim	0
+text:2-networks	claim	0
+text:2-planar	claim	0
+text:2-diameter	claim	0
+text:2-cube-girth	claim	0
+text:2-cube-spanner	claim	1	text:2-cube-girth,lem:2.8
+text:2-cubes	claim	1	lem:2.10
+lem:2.10	cited	0
+# 3. Spanners for chordal graphs (pp. 104-114)
+text:3-split	cited	0
+text:3-girth	claim	0
+text:3-induced	claim	0
+ext:max-cliques	cited	0
+lem:3.1	lemma	1	lem:2.1
+thm:3.2	theorem	1	ext:max-cliques,lem:3.1
+lem:3.3	lemma	1	text:3-split
+fig:5	figure	0
+thm:3.4	cited	0
+lem:3.5	lemma	1	thm:3.4
+# The proof says "as in the proof of Lemma 3.1": it repeats the argument, for the separating cliques.
+lem:3.6	lemma	1
+thm:3.7	theorem	1	lem:3.5,lem:3.6
+thm:3.8	cited	0
+ex:6	example	0
+lem:3.9	lemma	1
+text:3-share	claim	0
+lem:3.10	lemma	1
+lem:3.11	lemma	1	lem:3.10
+lem:3.12	lemma	1	lem:3.11
+cor:3.13	corollary	1	lem:3.12
+text:3-shallowest	claim	1
+lem:3.14	lemma	1
+lem:3.15	lemma	1	lem:3.11
+text:3-e4	claim	1	lem:3.14
+text:3-overlap	claim	0
+lem:3.16	lemma	1	ext:max-cliques
+lem:3.17	lemma	1	lem:3.11,cor:3.13,lem:3.14,lem:3.15
+thm:3.18	theorem	1	lem:3.16,lem:3.17
+thm:3.18.alg	theorem	0
+# 4. The directed case (pp. 114-115)
+text:4-np	claim	0
+text:4-unique	claim	0
+text:4-bipartite	claim	0
+lem:4.1	lemma	1
+thm:4.2	theorem	1	lem:4.1
+fig:10	figure	0
