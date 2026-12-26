@@ -1,7 +1,7 @@
 module
 
 public import Peleg1989.Section2.Membership
-public import Peleg1989.Section2.Reduction
+public import Peleg1989.Section2.ReductionData
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Length
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.List
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Membership
@@ -12,11 +12,8 @@ import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime
 
 /-! # Section 2: finding a sparsest spanner is NP-complete
 
-The reduction of `Peleg1989.Section2.Reduction` on encoded instances. An instance of Edge Dominating
-Set lists the vertices of `X` and of `Y` and the edges of `H`, possibly with repetitions and with
-pairs that are not in `X × Y`. The vertices of `G(H)` are numbered by an injective code
-(`vertexCode`), and `spannerInstance` computes the lists of the vertices and of the edges of `G(H)`,
-with `t = 2` and `m = K + n_x (n_x - 1) + n_y (n_y - 1)`. A graph `H` without edges, for which
+The reduction of `Peleg1989.Section2.Reduction` on encoded instances. `Peleg1989.spannerInstance`
+computes the lists of the vertices and of the edges of `G(H)` (`Peleg1989.reductionData`), with `t = 2` and `m = K + n_x (n_x - 1) + n_y (n_y - 1)`. A graph `H` without edges, for which
 `G(H)` need not be connected, is sent to a single vertex with the bound `m = K`: both instances are
 positive when `K ≥ 1` and negative when `K = 0`. -/
 
@@ -56,143 +53,25 @@ theorem mem_spannerProblem_iff {n : ℕ} (G : SimpleGraph (Fin n)) {E : List (�
         rfl }
   exact and_congr_right' (and_congr_right' (exists_isSpanner_iff_of_iso e t m).symm)
 
-/-! ### The graph `G(H)` as a list of vertices and a list of edges -/
+/-! ### The listed graph is `G(H)` -/
 
 section Code
 
-variable {L M : List ℕ}
-
-/-- The code of the vertices of `G(H)`, for the vertices of `X` listed in `L` and those of `Y` in
-`M`: a pair of a number for the kind of the vertex and a number for its indices. -/
-private def vertexCode : Vertex {v // v ∈ L} {v // v ∈ M} → ℕ
-  | .x i => Nat.pair 0 i
-  | .y a => Nat.pair 1 a
-  | .xx i j _ => Nat.pair 2 (Nat.pair i j)
-  | .yy a b _ => Nat.pair 3 (Nat.pair a b)
-
-private theorem vertexCode_injective :
-    Function.Injective (vertexCode : Vertex {v // v ∈ L} {v // v ∈ M} → ℕ) := by
-  rintro (i | i | ⟨i, j, h⟩ | ⟨i, j, h⟩) (k | k | ⟨k, l, h'⟩ | ⟨k, l, h'⟩) e <;>
-    simp only [vertexCode, Nat.pair_eq_pair, Subtype.val_inj, OfNat.zero_ne_ofNat,
-      OfNat.ofNat_ne_zero, zero_ne_one, one_ne_zero, OfNat.one_ne_ofNat, OfNat.ofNat_ne_one,
-      Nat.reduceEqDiff, false_and, true_and] at e
-  · rw [e]
-  · rw [e]
-  · obtain ⟨rfl, rfl⟩ := e
-    rfl
-  · obtain ⟨rfl, rfl⟩ := e
-    rfl
-
-private theorem sym2_eq_of_code {u v : Vertex {v // v ∈ L} {v // v ∈ M}}
-    (u' v' : Vertex {v // v ∈ L} {v // v ∈ M})
-    (h : (vertexCode u, vertexCode v) = (vertexCode u', vertexCode v')) : s(u, v) = s(u', v') := by
-  rw [vertexCode_injective (Prod.mk.inj h).1, vertexCode_injective (Prod.mk.inj h).2]
-
-/-- The codes of the vertices of `G(H)` that come from one side of `H`, the vertices of the side of
-the kind `c` and the vertices for its pairs of the kind `c + 2`. -/
-def reductionSideVertices (c : ℕ) (L : List ℕ) : List ℕ :=
-  L.map (Nat.pair c) ++ L.flatMap fun i =>
-    (L.filter fun j => decide (i < j)).map fun j => Nat.pair (c + 2) (Nat.pair i j)
-
-/-- The codes of the edges of `E_{xy}` that come from one side of `H`: the edges `(x_i, x_j)`,
-`(x_i, x_{ij})` and `(x_j, x_{ij})` for `i < j`. -/
-def reductionSideEdges (c : ℕ) (L : List ℕ) : List (ℕ × ℕ) :=
-  L.flatMap fun i => (L.filter fun j => decide (i < j)).flatMap fun j =>
-    [(Nat.pair c i, Nat.pair c j), (Nat.pair c i, Nat.pair (c + 2) (Nat.pair i j)),
-      (Nat.pair c j, Nat.pair (c + 2) (Nat.pair i j))]
-
-/-- The graph `G(H)`, by the lists of the codes of its vertices and of its edges. -/
-def reductionData (H : BipartiteData) : GraphData :=
-  (reductionSideVertices 0 H.1.1 ++ reductionSideVertices 1 H.1.2,
-    H.2.map (fun e => (Nat.pair 0 e.1, Nat.pair 1 e.2)) ++
-      (reductionSideEdges 0 H.1.1 ++ reductionSideEdges 1 H.1.2))
-
-private theorem mem_reductionSideVertices {c n : ℕ} : n ∈ reductionSideVertices c L ↔
-    (∃ i ∈ L, Nat.pair c i = n) ∨
-      ∃ i ∈ L, ∃ j ∈ L, i < j ∧ Nat.pair (c + 2) (Nat.pair i j) = n := by
-  simp only [reductionSideVertices, List.mem_append, List.mem_map, List.mem_flatMap,
-    List.mem_filter, decide_eq_true_eq, and_assoc]
-
-private theorem mem_reductionSideEdges {c : ℕ} {e : ℕ × ℕ} : e ∈ reductionSideEdges c L ↔
-    ∃ i ∈ L, ∃ j ∈ L, i < j ∧ (e = (Nat.pair c i, Nat.pair c j) ∨
-      e = (Nat.pair c i, Nat.pair (c + 2) (Nat.pair i j)) ∨
-        e = (Nat.pair c j, Nat.pair (c + 2) (Nat.pair i j))) := by
-  simp only [reductionSideEdges, List.mem_flatMap, List.mem_filter, decide_eq_true_eq, and_assoc,
-    List.mem_cons, List.not_mem_nil, or_false]
-
 variable (H : BipartiteData)
-
-/-- The edges of `H` as pairs of listed vertices. -/
-private def edgeSubtype : Set ({v // v ∈ H.1.1} × {v // v ∈ H.1.2}) :=
-  {e | (e.1.val, e.2.val) ∈ H.2}
-
-private theorem mem_reductionData_vertices {n : ℕ} :
-    n ∈ (reductionData H).1 ↔ ∃ v : Vertex {v // v ∈ H.1.1} {v // v ∈ H.1.2}, vertexCode v = n := by
-  rw [reductionData, List.mem_append, mem_reductionSideVertices, mem_reductionSideVertices]
-  constructor
-  · rintro ((⟨i, hi, rfl⟩ | ⟨i, hi, j, hj, h, rfl⟩) | (⟨i, hi, rfl⟩ | ⟨i, hi, j, hj, h, rfl⟩))
-    exacts [⟨.x ⟨i, hi⟩, rfl⟩, ⟨.xx ⟨i, hi⟩ ⟨j, hj⟩ h, rfl⟩, ⟨.y ⟨i, hi⟩, rfl⟩,
-      ⟨.yy ⟨i, hi⟩ ⟨j, hj⟩ h, rfl⟩]
-  · rintro ⟨i | i | ⟨i, j, h⟩ | ⟨i, j, h⟩, rfl⟩
-    exacts [.inl (.inl ⟨i, i.2, rfl⟩), .inr (.inl ⟨i, i.2, rfl⟩),
-      .inl (.inr ⟨i, i.2, j, j.2, h, rfl⟩), .inr (.inr ⟨i, i.2, j, j.2, h, rfl⟩)]
 
 /-- The listed pairs of codes are the edges of `G(H)`. -/
 private theorem mem_reductionData_edges (u v : Vertex {v // v ∈ H.1.1} {v // v ∈ H.1.2}) :
     ((vertexCode u, vertexCode v) ∈ (reductionData H).2 ∨
       (vertexCode v, vertexCode u) ∈ (reductionData H).2) ↔
         s(u, v) ∈ crossSet (edgeSubtype H) ∪ triangleSet _ _ := by
-  have hl : ∀ e, e ∈ (reductionData H).2 ↔ (∃ f ∈ H.2, (Nat.pair 0 f.1, Nat.pair 1 f.2) = e) ∨
-      e ∈ reductionSideEdges 0 H.1.1 ∨ e ∈ reductionSideEdges 1 H.1.2 := fun e => by
-    simp only [reductionData, List.mem_append, List.mem_map]
-  constructor
-  · have key : ∀ u v : Vertex {v // v ∈ H.1.1} {v // v ∈ H.1.2},
-        (vertexCode u, vertexCode v) ∈ (reductionData H).2 →
-          s(u, v) ∈ crossSet (edgeSubtype H) ∪ triangleSet _ _ := by
-      intro u v h
-      rw [hl, mem_reductionSideEdges, mem_reductionSideEdges] at h
-      rcases h with ⟨⟨i, a⟩, hf, h⟩ | ⟨i, hi, j, hj, hij, h⟩ | ⟨i, hi, j, hj, hij, h⟩
-      · obtain ⟨h₁, h₂⟩ := Prod.mk.inj h
-        rcases u with u | u | ⟨u, u', hu⟩ | ⟨u, u', hu⟩ <;>
-          simp only [vertexCode, Nat.pair_eq_pair] at h₁ <;> try omega
-        rcases v with v | v | ⟨v, v', hv⟩ | ⟨v, v', hv⟩ <;>
-          simp only [vertexCode, Nat.pair_eq_pair] at h₂ <;> try omega
-        refine .inl ⟨(u, v), ?_, rfl⟩
-        simpa [edgeSubtype, ← h₁.2, ← h₂.2] using hf
-      · let p : {v // v ∈ H.1.1} := ⟨i, hi⟩
-        let q : {v // v ∈ H.1.1} := ⟨j, hj⟩
-        have hpq : p < q := hij
-        rcases h with h | h | h
-        · exact .inr (.inl (.inl ⟨p, q, hpq, .inl (sym2_eq_of_code (.x p) (.x q) h)⟩))
-        · exact .inr (.inl (.inl ⟨p, q, hpq, .inr (sym2_eq_of_code (.x p) (.xx p q hpq) h)⟩))
-        · exact .inr (.inr (.inl ⟨p, q, hpq, sym2_eq_of_code (.x q) (.xx p q hpq) h⟩))
-      · let p : {v // v ∈ H.1.2} := ⟨i, hi⟩
-        let q : {v // v ∈ H.1.2} := ⟨j, hj⟩
-        have hpq : p < q := hij
-        rcases h with h | h | h
-        · exact .inr (.inl (.inr ⟨p, q, hpq, .inl (sym2_eq_of_code (.y p) (.y q) h)⟩))
-        · exact .inr (.inl (.inr ⟨p, q, hpq, .inr (sym2_eq_of_code (.y p) (.yy p q hpq) h)⟩))
-        · exact .inr (.inr (.inr ⟨p, q, hpq, sym2_eq_of_code (.y q) (.yy p q hpq) h⟩))
-    rintro (h | h)
-    · exact key u v h
-    · rw [Sym2.eq_swap]
-      exact key v u h
-  · have key : ∀ e ∈ crossSet (edgeSubtype H) ∪ triangleSet _ _, ∃ u v, e = s(u, v) ∧
-        (vertexCode u, vertexCode v) ∈ (reductionData H).2 := by
-      rintro _ (⟨e, he, rfl⟩ | (⟨i, j, h, rfl | rfl⟩ | ⟨i, j, h, rfl | rfl⟩) |
-        (⟨i, j, h, rfl⟩ | ⟨i, j, h, rfl⟩)) <;>
-        refine ⟨_, _, rfl, ?_⟩ <;> rw [hl, mem_reductionSideEdges, mem_reductionSideEdges]
-      · exact .inl ⟨_, he, rfl⟩
-      · exact .inr (.inl ⟨i, i.2, j, j.2, h, .inl rfl⟩)
-      · exact .inr (.inl ⟨i, i.2, j, j.2, h, .inr (.inl rfl)⟩)
-      · exact .inr (.inr ⟨i, i.2, j, j.2, h, .inl rfl⟩)
-      · exact .inr (.inr ⟨i, i.2, j, j.2, h, .inr (.inl rfl)⟩)
-      · exact .inr (.inl ⟨i, i.2, j, j.2, h, .inr (.inr rfl)⟩)
-      · exact .inr (.inr ⟨i, i.2, j, j.2, h, .inr (.inr rfl)⟩)
-    intro h
-    obtain ⟨u', v', e, h'⟩ := key _ h
-    rcases Sym2.eq_iff.1 e with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    exacts [.inl h', .inr h']
+  rw [reductionData, List.mem_append, List.mem_append, or_or_or_comm, mem_triangleList_iff,
+    mem_crossList_iff, mem_crossList_iff]
+  refine or_congr_left ⟨?_, ?_⟩
+  · rintro (⟨e, he, rfl, rfl⟩ | ⟨e, he, rfl, rfl⟩)
+    exacts [⟨e, he, rfl⟩, ⟨e, he, Sym2.eq_swap⟩]
+  · rintro ⟨e, he, h⟩
+    rcases Sym2.eq_iff.1 h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    exacts [.inl ⟨e, he, rfl, rfl⟩, .inr ⟨e, he, rfl, rfl⟩]
 
 /-- The listed graph is `G(H)`. -/
 private noncomputable def reductionIso :
@@ -211,14 +90,6 @@ private noncomputable def reductionIso :
 end Code
 
 /-! ### The reduction on encoded instances -/
-
-/-- The number of the distinct elements of a list. -/
-def distinctLength (L : List ℕ) : ℕ :=
-  (⟨L, []⟩ : Cslib.Complexity.Graph).distinctVertices.length
-
-private theorem distinctLength_eq (L : List ℕ) : distinctLength L = Nat.card {v // v ∈ L} := by
-  rw [distinctLength, Cslib.Complexity.Graph.length_distinctVertices,
-    ← Cslib.Complexity.Graph.natCard_vertexSubtype]
 
 /-- Whether the listed bipartite graph has an edge. -/
 def hasListedEdge (H : BipartiteData) : Bool :=
@@ -259,34 +130,6 @@ theorem spannerInstance_two_and_connected (x : BipartiteData × ℕ) :
       rw [Subtype.ext_iff, List.mem_singleton.1 u.2, List.mem_singleton.1 v.2]⟩
     have : Nonempty {v // v ∈ ([0] : List ℕ)} := ⟨⟨0, by simp⟩⟩
     exact ⟨fun u v => Subsingleton.elim u v ▸ .rfl⟩
-
-/-- The edge dominating sets of the listed edges are those of the pairs of listed vertices. -/
-private theorem exists_isEdgeDominating_edges_iff (H : BipartiteData) (K : ℕ) :
-    (∃ A', IsEdgeDominating (edges H) A' ∧ A'.ncard ≤ K) ↔
-      ∃ A', IsEdgeDominating (edgeSubtype H) A' ∧ A'.ncard ≤ K := by
-  let φ : {v // v ∈ H.1.1} × {v // v ∈ H.1.2} → ℕ × ℕ := Prod.map Subtype.val Subtype.val
-  have hφ : Function.Injective φ := Subtype.val_injective.prodMap Subtype.val_injective
-  have hA : edges H = φ '' edgeSubtype H := by
-    ext e
-    constructor
-    · rintro ⟨he, h₁, h₂⟩
-      exact ⟨(⟨e.1, h₁⟩, ⟨e.2, h₂⟩), he, rfl⟩
-    · rintro ⟨e, he, rfl⟩
-      exact ⟨he, e.1.2, e.2.2⟩
-  have key : ∀ A', IsEdgeDominating (φ '' edgeSubtype H) (φ '' A') ↔
-      IsEdgeDominating (edgeSubtype H) A' := by
-    intro A'
-    simp only [IsEdgeDominating, Set.image_subset_image_iff hφ, ← Set.image_sdiff hφ,
-      Set.forall_mem_image, Set.exists_mem_image]
-    simp only [φ, Prod.map_fst, Prod.map_snd, Subtype.val_inj]
-  rw [hA]
-  constructor
-  · rintro ⟨A', h, hK⟩
-    obtain ⟨A', rfl⟩ := Set.subset_range_iff_exists_image_eq.1
-      (h.1.trans (Set.image_subset_range _ _))
-    exact ⟨A', (key A').1 h, by rwa [Set.ncard_image_of_injective _ hφ] at hK⟩
-  · rintro ⟨A', h, hK⟩
-    exact ⟨φ '' A', (key A').2 h, by rwa [Set.ncard_image_of_injective _ hφ]⟩
 
 /-- **Correctness of the reduction.** -/
 theorem spannerInstance_mem_iff (x : BipartiteData × ℕ) :
@@ -331,16 +174,6 @@ theorem spannerInstance_mem_iff (x : BipartiteData × ℕ) :
 
 /-! #### Polynomial time -/
 
-private theorem computableInPolyTime_reductionSideVertices (c : ℕ) :
-    ComputableInPolyTime (reductionSideVertices c) (encList encNat) (encList encNat) := by
-  unfold reductionSideVertices
-  fun_prop
-
-private theorem computableInPolyTime_reductionSideEdges (c : ℕ) :
-    ComputableInPolyTime (reductionSideEdges c) (encList encNat) encEdges := by
-  unfold reductionSideEdges encEdges
-  fun_prop
-
 private theorem computableInPolyTime_distinctLength_mul :
     ComputableInPolyTime (fun L => distinctLength L * (distinctLength L - 1)) (encList encNat)
       encNat := by
@@ -378,7 +211,7 @@ theorem computableInPolyTime_spannerInstance :
   have hmY := computableInPolyTime_distinctLength_mul.comp hY
   have hE := computableInPolyTime_hasListedEdge
   simp only [Function.comp_def] at hVX hVY hEX hEY hmX hmY
-  unfold spannerInstance reductionData encInstance encGraph
+  unfold spannerInstance reductionData crossList triangleList encInstance encGraph
   unfold encEdges at *
   fun_prop
 

@@ -81,146 +81,36 @@ theorem mem_directedSpannerProblem_iff {n : ℕ} (D : Digraph (Fin n)) {E : List
 
 /-! ### The directed version of `G(H)` as a list of vertices and a list of arcs -/
 
-/-- The codes of the edges `E_{xy}` of `G(H)`, each in one direction. -/
-def triangleList (H : BipartiteData) : List (ℕ × ℕ) :=
-  reductionSideEdges 0 H.1.1 ++ reductionSideEdges 1 H.1.2
-
 /-- The directed version of `G(H)`, by the lists of the codes of its vertices and of its arcs: the
 vertices of `G(H)`, the edges of `H` from `X` to `Y`, and both directions of the edges `E_{xy}`. -/
 def directedReductionData (H : BipartiteData) : GraphData :=
-  ((reductionData H).1, H.2.map (fun e => (Nat.pair 0 e.1, Nat.pair 1 e.2)) ++
+  ((reductionData H).1, crossList H ++
     (triangleList H ++ (triangleList H).map fun e => (e.2, e.1)))
 
 section Code
 
-variable {L M : List ℕ}
-
-/-- The code of the vertices of `G(H)`, for the vertices of `X` listed in `L` and those of `Y` in
-`M`: a pair of a number for the kind of the vertex and a number for its indices. -/
-private def vertexCode : Vertex {v // v ∈ L} {v // v ∈ M} → ℕ
-  | .x i => Nat.pair 0 i
-  | .y a => Nat.pair 1 a
-  | .xx i j _ => Nat.pair 2 (Nat.pair i j)
-  | .yy a b _ => Nat.pair 3 (Nat.pair a b)
-
-private theorem vertexCode_injective :
-    Function.Injective (vertexCode : Vertex {v // v ∈ L} {v // v ∈ M} → ℕ) := by
-  rintro (i | i | ⟨i, j, h⟩ | ⟨i, j, h⟩) (k | k | ⟨k, l, h'⟩ | ⟨k, l, h'⟩) e <;>
-    simp only [vertexCode, Nat.pair_eq_pair, Subtype.val_inj, OfNat.zero_ne_ofNat,
-      OfNat.ofNat_ne_zero, zero_ne_one, one_ne_zero, OfNat.one_ne_ofNat, OfNat.ofNat_ne_one,
-      Nat.reduceEqDiff, false_and, true_and] at e
-  · rw [e]
-  · rw [e]
-  · obtain ⟨rfl, rfl⟩ := e
-    rfl
-  · obtain ⟨rfl, rfl⟩ := e
-    rfl
-
 variable (H : BipartiteData)
-
-/-- The edges of `H` as pairs of listed vertices. -/
-private def listedEdges : Set ({v // v ∈ H.1.1} × {v // v ∈ H.1.2}) :=
-  {e | (e.1.val, e.2.val) ∈ H.2}
-
-private theorem mem_vertices_iff {n : ℕ} : n ∈ (directedReductionData H).1 ↔
-    ∃ v : Vertex {v // v ∈ H.1.1} {v // v ∈ H.1.2}, vertexCode v = n := by
-  simp only [directedReductionData, reductionData, reductionSideVertices, List.mem_append,
-    List.mem_map, List.mem_flatMap, List.mem_filter, decide_eq_true_eq, and_assoc]
-  constructor
-  · rintro ((⟨i, hi, rfl⟩ | ⟨i, hi, j, hj, h, rfl⟩) | (⟨i, hi, rfl⟩ | ⟨i, hi, j, hj, h, rfl⟩))
-    exacts [⟨.x ⟨i, hi⟩, rfl⟩, ⟨.xx ⟨i, hi⟩ ⟨j, hj⟩ h, rfl⟩, ⟨.y ⟨i, hi⟩, rfl⟩,
-      ⟨.yy ⟨i, hi⟩ ⟨j, hj⟩ h, rfl⟩]
-  · rintro ⟨i | i | ⟨i, j, h⟩ | ⟨i, j, h⟩, rfl⟩
-    exacts [.inl (.inl ⟨i, i.2, rfl⟩), .inr (.inl ⟨i, i.2, rfl⟩),
-      .inl (.inr ⟨i, i.2, j, j.2, h, rfl⟩), .inr (.inr ⟨i, i.2, j, j.2, h, rfl⟩)]
-
-private theorem mem_reductionSideEdges {c : ℕ} {e : ℕ × ℕ} : e ∈ reductionSideEdges c L ↔
-    ∃ i ∈ L, ∃ j ∈ L, i < j ∧ (e = (Nat.pair c i, Nat.pair c j) ∨
-      e = (Nat.pair c i, Nat.pair (c + 2) (Nat.pair i j)) ∨
-        e = (Nat.pair c j, Nat.pair (c + 2) (Nat.pair i j))) := by
-  simp only [reductionSideEdges, List.mem_flatMap, List.mem_filter, decide_eq_true_eq, and_assoc,
-    List.mem_cons, List.not_mem_nil, or_false]
-
-/-- The listed pairs of codes are the edges `E_{xy}`, each in one direction. -/
-private theorem mem_triangleList_iff (u v : Vertex {v // v ∈ H.1.1} {v // v ∈ H.1.2}) :
-    ((vertexCode u, vertexCode v) ∈ triangleList H ∨
-      (vertexCode v, vertexCode u) ∈ triangleList H) ↔ s(u, v) ∈ triangleSet _ _ := by
-  have hl : ∀ e, e ∈ triangleList H ↔
-      e ∈ reductionSideEdges 0 H.1.1 ∨ e ∈ reductionSideEdges 1 H.1.2 := fun e => List.mem_append
-  constructor
-  · have key : ∀ u v : Vertex {v // v ∈ H.1.1} {v // v ∈ H.1.2},
-        (vertexCode u, vertexCode v) ∈ triangleList H → s(u, v) ∈ triangleSet _ _ := by
-      intro u v h
-      have heq (u' v' : Vertex {v // v ∈ H.1.1} {v // v ∈ H.1.2})
-          (h : (vertexCode u, vertexCode v) = (vertexCode u', vertexCode v')) :
-          s(u, v) = s(u', v') := by
-        rw [vertexCode_injective (Prod.mk.inj h).1, vertexCode_injective (Prod.mk.inj h).2]
-      rw [hl, mem_reductionSideEdges, mem_reductionSideEdges] at h
-      rcases h with ⟨i, hi, j, hj, hij, h⟩ | ⟨i, hi, j, hj, hij, h⟩
-      · let p : {v // v ∈ H.1.1} := ⟨i, hi⟩
-        let q : {v // v ∈ H.1.1} := ⟨j, hj⟩
-        have hpq : p < q := hij
-        rcases h with h | h | h
-        · exact .inl (.inl ⟨p, q, hpq, .inl (heq (.x p) (.x q) h)⟩)
-        · exact .inl (.inl ⟨p, q, hpq, .inr (heq (.x p) (.xx p q hpq) h)⟩)
-        · exact .inr (.inl ⟨p, q, hpq, heq (.x q) (.xx p q hpq) h⟩)
-      · let p : {v // v ∈ H.1.2} := ⟨i, hi⟩
-        let q : {v // v ∈ H.1.2} := ⟨j, hj⟩
-        have hpq : p < q := hij
-        rcases h with h | h | h
-        · exact .inl (.inr ⟨p, q, hpq, .inl (heq (.y p) (.y q) h)⟩)
-        · exact .inl (.inr ⟨p, q, hpq, .inr (heq (.y p) (.yy p q hpq) h)⟩)
-        · exact .inr (.inr ⟨p, q, hpq, heq (.y q) (.yy p q hpq) h⟩)
-    rintro (h | h)
-    · exact key u v h
-    · rw [Sym2.eq_swap]
-      exact key v u h
-  · have key : ∀ e ∈ triangleSet {v // v ∈ H.1.1} {v // v ∈ H.1.2}, ∃ u v, e = s(u, v) ∧
-        (vertexCode u, vertexCode v) ∈ triangleList H := by
-      rintro _ ((⟨i, j, h, rfl | rfl⟩ | ⟨i, j, h, rfl | rfl⟩) |
-        (⟨i, j, h, rfl⟩ | ⟨i, j, h, rfl⟩)) <;>
-        refine ⟨_, _, rfl, ?_⟩ <;> rw [hl, mem_reductionSideEdges, mem_reductionSideEdges]
-      · exact .inl ⟨i, i.2, j, j.2, h, .inl rfl⟩
-      · exact .inl ⟨i, i.2, j, j.2, h, .inr (.inl rfl)⟩
-      · exact .inr ⟨i, i.2, j, j.2, h, .inl rfl⟩
-      · exact .inr ⟨i, i.2, j, j.2, h, .inr (.inl rfl)⟩
-      · exact .inl ⟨i, i.2, j, j.2, h, .inr (.inr rfl)⟩
-      · exact .inr ⟨i, i.2, j, j.2, h, .inr (.inr rfl)⟩
-    intro h
-    obtain ⟨u', v', e, h'⟩ := key _ h
-    rcases Sym2.eq_iff.1 e with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    exacts [.inl h', .inr h']
 
 /-- The listed pairs of codes are the arcs of the directed version of `G(H)`. -/
 private theorem mem_arcs_iff (u v : Vertex {v // v ∈ H.1.1} {v // v ∈ H.1.2}) :
     (vertexCode u, vertexCode v) ∈ (directedReductionData H).2 ↔
-      (directedReductionGraph (listedEdges H)).Adj u v := by
+      (directedReductionGraph (edgeSubtype H)).Adj u v := by
   rw [directedReductionGraph_adj_iff, ← mem_triangleList_iff, directedReductionData,
-    List.mem_append, List.mem_append, List.mem_map, List.mem_map]
-  refine or_congr ⟨?_, ?_⟩ (or_congr_right ⟨?_, fun h => ⟨_, h, rfl⟩⟩)
-  · rintro ⟨⟨i, a⟩, hf, h⟩
-    obtain ⟨h₁, h₂⟩ := Prod.mk.inj h
-    rcases u with u | u | ⟨u, u', hu⟩ | ⟨u, u', hu⟩ <;>
-      simp only [vertexCode, Nat.pair_eq_pair] at h₁ <;> try omega
-    rcases v with v | v | ⟨v, v', hv⟩ | ⟨v, v', hv⟩ <;>
-      simp only [vertexCode, Nat.pair_eq_pair] at h₂ <;> try omega
-    refine ⟨(u, v), ?_, rfl, rfl⟩
-    simpa [listedEdges, ← h₁.2, ← h₂.2] using hf
-  · rintro ⟨e, he, rfl, rfl⟩
-    exact ⟨_, he, rfl⟩
-  · rintro ⟨⟨a, b⟩, h, h'⟩
-    obtain ⟨rfl, rfl⟩ := Prod.mk.inj h'
-    exact h
+    List.mem_append, List.mem_append, List.mem_map, mem_crossList_iff]
+  refine or_congr_right (or_congr_right ⟨?_, fun h => ⟨_, h, rfl⟩⟩)
+  rintro ⟨⟨a, b⟩, h, h'⟩
+  obtain ⟨rfl, rfl⟩ := Prod.mk.inj h'
+  exact h
 
 /-- The listed directed graph is the directed version of `G(H)`. -/
 private theorem exists_isDirectedSpanner_directedReductionData_iff (m : ℕ) :
     (∃ D', IsDirectedSpanner (digraph (directedReductionData H)) D' 2 ∧ (arcs D').ncard ≤ m) ↔
-      ∃ D', IsDirectedSpanner (directedReductionGraph (listedEdges H)) D' 2 ∧
+      ∃ D', IsDirectedSpanner (directedReductionGraph (edgeSubtype H)) D' 2 ∧
         (arcs D').ncard ≤ m := by
   let e : Vertex {v // v ∈ H.1.1} {v // v ∈ H.1.2} ≃ {v // v ∈ (directedReductionData H).1} :=
-    Equiv.ofBijective (fun v => ⟨vertexCode v, (mem_vertices_iff H).2 ⟨v, rfl⟩⟩)
+    Equiv.ofBijective (fun v => ⟨vertexCode v, (mem_reductionData_vertices H).2 ⟨v, rfl⟩⟩)
       ⟨fun u v h => vertexCode_injective (congrArg Subtype.val h), fun ⟨_, hn⟩ => by
-        obtain ⟨v, rfl⟩ := (mem_vertices_iff H).1 hn
+        obtain ⟨v, rfl⟩ := (mem_reductionData_vertices H).1 hn
         exact ⟨v, rfl⟩⟩
   refine (exists_isDirectedSpanner_iff_of_equiv e (fun u v => ?_) 2 m).symm
   refine (mem_arcs_iff H u v).symm.trans (and_iff_right_of_imp fun h => ?_).symm
@@ -241,33 +131,6 @@ def directedInstance (x : BipartiteData × ℕ) : GraphData × ℕ × ℕ :=
   (directedReductionData x.1, 2, if x.2 = 0 then 0 else
     x.2 + 3 * (distinctLength x.1.1.1).choose 2 + 3 * (distinctLength x.1.1.2).choose 2)
 
-private theorem distinctLength_eq_natCard (L : List ℕ) :
-    distinctLength L = Nat.card {v // v ∈ L} := by
-  rw [distinctLength, Cslib.Complexity.Graph.length_distinctVertices,
-    ← Cslib.Complexity.Graph.natCard_vertexSubtype]
-
-/-- The edge dominating sets of the listed edges are those of the pairs of listed vertices. -/
-private theorem exists_isEdgeDominating_edges_iff (H : BipartiteData) (K : ℕ) :
-    (∃ A', IsEdgeDominating (edges H) A' ∧ A'.ncard ≤ K) ↔
-      ∃ A', IsEdgeDominating (listedEdges H) A' ∧ A'.ncard ≤ K := by
-  let f : {i // i ∈ H.1.1} × {i // i ∈ H.1.2} → ℕ × ℕ := Prod.map Subtype.val Subtype.val
-  have hf : Function.Injective f := Subtype.val_injective.prodMap Subtype.val_injective
-  constructor
-  · rintro ⟨A', ⟨hA, hdom⟩, hK⟩
-    refine ⟨f ⁻¹' A', ⟨fun e he => (hA he).1, fun e he => ?_⟩, ?_⟩
-    · obtain ⟨a, ha, hae⟩ := hdom (f e) ⟨⟨he.1, e.1.2, e.2.2⟩, he.2⟩
-      exact ⟨(⟨a.1, (hA ha).2.1⟩, ⟨a.2, (hA ha).2.2⟩), ha,
-        hae.imp (fun h => Subtype.ext h) fun h => Subtype.ext h⟩
-    · rwa [Set.ncard_preimage_of_injective_subset_range hf]
-      exact fun a ha => ⟨(⟨a.1, (hA ha).2.1⟩, ⟨a.2, (hA ha).2.2⟩), rfl⟩
-  · rintro ⟨A', ⟨hA, hdom⟩, hK⟩
-    refine ⟨f '' A', ⟨?_, ?_⟩, by rwa [Set.ncard_image_of_injective _ hf]⟩
-    · rintro _ ⟨e, he, rfl⟩
-      exact ⟨hA he, e.1.2, e.2.2⟩
-    · rintro ⟨x, y⟩ ⟨⟨h, hx, hy⟩, hne⟩
-      obtain ⟨a, ha, hae⟩ := hdom (⟨x, hx⟩, ⟨y, hy⟩) ⟨h, fun h' => hne ⟨_, h', rfl⟩⟩
-      exact ⟨f a, ⟨a, ha, rfl⟩, hae.imp (congrArg Subtype.val) (congrArg Subtype.val)⟩
-
 /-- **Correctness of the reduction.** -/
 theorem directedInstance_mem_iff (x : BipartiteData × ℕ) :
     directedInstance x ∈ DirectedSpannerProblem ↔ x ∈ EdgeDominatingSet := by
@@ -275,7 +138,7 @@ theorem directedInstance_mem_iff (x : BipartiteData × ℕ) :
   simp only [directedInstance, DirectedSpannerProblem, EdgeDominatingSet, Set.mem_ofPred_eq,
     Nat.cast_ofNat]
   rw [exists_isDirectedSpanner_directedReductionData_iff, exists_isEdgeDominating_edges_iff,
-    ← exists_isDirectedSpanner_two_iff, distinctLength_eq_natCard, distinctLength_eq_natCard]
+    ← exists_isDirectedSpanner_two_iff, distinctLength_eq, distinctLength_eq]
   by_cases hK : K = 0
   · simp [hK]
   · rw [ite_eq_right hK]
@@ -305,9 +168,9 @@ theorem computableInPolyTime_directedInstance :
       (encList encNat) := by
     unfold encBipartite
     fun_prop
-  have hA : ComputableInPolyTime (fun x : BipartiteData × ℕ =>
-      x.1.2.map fun e => (Nat.pair 0 e.1, Nat.pair 1 e.2)) encBipartite encEdges := by
-    unfold encBipartite encEdges
+  have hA : ComputableInPolyTime (fun x : BipartiteData × ℕ => crossList x.1) encBipartite
+      encEdges := by
+    unfold crossList encBipartite encEdges
     fun_prop
   have hK : ComputableInPolyTime (fun x : BipartiteData × ℕ => x.2) encBipartite encNat := by
     unfold encBipartite
